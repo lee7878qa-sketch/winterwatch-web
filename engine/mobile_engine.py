@@ -441,7 +441,7 @@ def collect_area(root, key, stamp, previous, eligible_cycle=None, morning_wait=N
     fetched=0
     attempts=0
     started=time.monotonic()
-    deadline=started+210
+    deadline=started+480
     rejects=Event()
     throttled=Event()
     pace=Lock()
@@ -453,7 +453,7 @@ def collect_area(root, key, stamp, previous, eligible_cycle=None, morning_wait=N
             now=time.monotonic()
             if rejects.is_set() or max(now,next_slot)>=deadline:return False
             time.sleep(max(0,next_slot-now))
-            interval=0.14 if throttled.is_set() else 0.045
+            interval=0.22 if throttled.is_set() else 0.07
             next_slot=time.monotonic()+interval
             return True
     def fetch_grid(coords):
@@ -497,8 +497,8 @@ def collect_area(root, key, stamp, previous, eligible_cycle=None, morning_wait=N
                 try:accept((x,y),json.loads(gzip.decompress(payload)),payload)
                 except (ValueError,TypeError,AttributeError,OSError,EOFError):pass
         progress('start',True)
-        with ThreadPoolExecutor(max_workers=10) as pool:
-            for delay in (0,4):
+        with ThreadPoolExecutor(max_workers=16) as pool:
+            for delay in (0,5,10):
                 if delay and not any(map(is_transient,errors)):break
                 if len(cached)==len(grids) or rejects.is_set() or time.monotonic()+delay>=deadline:break
                 time.sleep(delay)
@@ -519,7 +519,7 @@ def collect_area(root, key, stamp, previous, eligible_cycle=None, morning_wait=N
                             progress('collect')
                     else:
                         consecutive+=1
-                    if rejects.is_set() or time.monotonic()>=deadline or consecutive>=30:
+                    if rejects.is_set() or time.monotonic()>=deadline or consecutive>=120:
                         for f in futures:
                             if not f.done():f.cancel()
                         break
