@@ -25,13 +25,18 @@ def main() -> int:
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     OUT_API.mkdir(parents=True, exist_ok=True)
 
-    # Mark foreground=True so mobile_engine runs a full refresh when invoked by cron
-    (DATA_DIR / "app-foreground").write_text("1", encoding="utf-8")
-
     # mobile_engine expects asset_path pointing to folder containing area_grids.json
     # and store_path pointing to writable data folder (weather subfolder).
     weather_dir = DATA_DIR / "weather"
     weather_dir.mkdir(parents=True, exist_ok=True)
+
+    # Mark foreground=True inside weather_dir (where mobile_engine.is_foreground checks)
+    # so live observations & warnings refresh on every cron run.
+    (weather_dir / "app-foreground").write_text("1", encoding="utf-8")
+
+    # Always refresh the 13 representative observation stations (T1H/WSD/RN1)
+    # while keeping the heavy 3-hour 502-grid forecast cache intact.
+    os.environ["WW_ALWAYS_OBS"] = "1"
 
     # Always refresh live AWS observation & warning slots on each server run
     # while keeping the heavy 3-hour 502-grid forecast cache intact.
