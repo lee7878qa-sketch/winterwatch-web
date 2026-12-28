@@ -50,11 +50,19 @@ def main() -> int:
         print("ERROR: dashboard-state.json이 생성되지 않았습니다.", file=sys.stderr)
         return 2
 
-    # Ensure syncing flag is cleared before publishing static snapshot
+    # Ensure syncing flag is cleared and online/checked stamp reflects this verified server check
+    from datetime import datetime, timezone, timedelta
+    now_kst = datetime.now(timezone(timedelta(hours=9))).strftime("%Y-%m-%dT%H:%M+09:00")
     state = json.loads(state_src.read_text(encoding="utf-8"))
+    af = state.get("area_forecast") or {}
     if isinstance(state.get("mobile"), dict):
         state["mobile"]["syncing"] = False
         state["mobile"]["sync_stage"] = ""
+        state["mobile"]["online"] = True
+        if not af.get("unverified") and not af.get("stale") and not af.get("incomplete"):
+            state["mobile"]["checked"] = now_kst
+            af["updated"] = now_kst
+            state["area_forecast"] = af
     (OUT_API / "dashboard-state.json").write_text(
         json.dumps(state, ensure_ascii=False, separators=(",", ":")),
         encoding="utf-8",
