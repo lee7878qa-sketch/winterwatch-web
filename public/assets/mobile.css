@@ -1,0 +1,292 @@
+html { -webkit-text-size-adjust: 100%; }
+body { overscroll-behavior-y: contain; }
+/* The native toolbar carries the title. Keep errors and scenario notices visible. */
+body.onepage header .heading-row, body.onepage header:has(#updated:empty) { display: none; }
+.mobile-status { padding: 6px 8px; margin-block: 4px; background: #fff1d8; color: #704500; border-radius: 6px; font-size: 12px; }
+.forecast-grade-reason[data-one-line="true"] {
+  flex: 1;
+  container-type: inline-size;
+}
+.forecast-grade-reason[data-one-line="true"] > b {
+  white-space: nowrap;
+  font-size: min(1em, 2.8vw);
+  font-size: min(1em, 4cqi);
+}
+.outlook-period > time {
+  display: grid;
+  grid-template-rows: 12px 1.2em;
+  justify-items: center;
+  align-items: center;
+  gap: 0;
+}
+@media (orientation: portrait) {
+  body.onepage #app {
+    flex: 1 0 auto;
+  }
+  body.onepage #app > .observation-panel:has(.report-split),
+  body.onepage #app > .overall-box {
+    flex: 1 0 auto;
+  }
+  body.onepage .observation-panel .report-map {
+    flex: 1 0 auto;
+  }
+  body.onepage .overall-box > .forecast-grade-body {
+    flex: 1 0 auto;
+    grid-template-rows: auto auto max-content;
+  }
+}
+@media (orientation: landscape) and (min-width: 620px) {
+  .forecast-grade-body { padding-inline: 8px; }
+}
+
+/* Additional forecast grade. Observation-only reference styles stay separate. */
+.forecast-grade-body [data-rank="1.5"]{--grade-ink:#534400;--grade-bg:#ffed66;--grade-border:#bda400}
+.forecast-grade-body [data-rank="2"]{--grade-ink:#733000;--grade-bg:#ffd3a0;--grade-border:#ed7500}
+.decision-grade-list [data-rank="1.5"]{--decision-color:#826900;border-color:#e1c000}
+.grade-guide .grade-dot[data-rank="1.5"],.region-hazard.interest,.mark.interest{background:#ffdf24;color:#473900;border-color:#bfa300}
+.region-hazard.warn,.mark.warn,.grade-guide .grade-dot[data-rank="2"]{background:#ff9128;color:#492100;border-color:#d66000}
+
+/* Shared forecast and warning palette, wrapping on narrow screens. */
+.zone-note{padding:5px 7px;border-left:4px solid;background:#fff6df;color:#472700;font-size:12px;font-weight:700;overflow-wrap:anywhere}
+body.onepage .forecast-grade-regions,body.onepage .near-regions{grid-template-columns:repeat(auto-fit,minmax(84px,1fr));height:auto}
+body.onepage .forecast-grade-regions li,body.onepage .near-hour,body.onepage .near-hour b,body.onepage .near-regions button,body.onepage .report-note,body.onepage .forecast-grade-reason b,body.onepage .forecast-grade-reason small,body.onepage .outlook-conditions,body.onepage .outlook-condition-list li{height:auto;max-height:none;white-space:normal;overflow-wrap:anywhere;overflow:visible;text-overflow:clip;-webkit-line-clamp:unset}
+body.onepage .area-map-frame svg .area-map-tile{cursor:pointer}
+body.onepage .area-map-frame .area-map-tile[aria-pressed=true]{stroke:#142738;stroke-width:2px;vector-effect:non-scaling-stroke}
+.area-place-label,.area-label-line{pointer-events:none}
+body.onepage .area-grid-legend{flex-wrap:wrap}
+body.onepage .region-hazard.interest,body.onepage .mark.interest{background:#ffdf24;color:#352a00}
+body.onepage .region-hazard.warn,body.onepage .mark.warn{background:#ff851b;color:#412000}
+body.onepage .forecast-grade-regions li{border-bottom:3px solid var(--grade-border)}
+body.onepage .forecast-grade-regions [data-rank="1"]{--grade-border:#168349}
+body.onepage .forecast-grade-regions [data-rank="1.5"]{--grade-border:#ffdf24}
+body.onepage .forecast-grade-regions [data-rank="2"]{--grade-border:#ff851b}
+body.onepage .forecast-grade-regions [data-rank="3"]{--grade-border:#c9242c}
+@media(max-width:520px){
+ body.onepage .near-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ body.onepage .area-grid-layout{display:block}
+ body.onepage .overall-box,body.onepage .observation-panel,body.onepage .outlook-period,body.onepage .forecast-grade-body{height:auto;max-height:none;overflow:visible}
+ body.onepage .outlook-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ body.onepage .forecast-grade-summary{flex-wrap:wrap}
+}
+
+
+body.onepage .forecast-grade-body,body.onepage .outlook-body{grid-template-columns:minmax(0,1fr)}
+body.onepage .forecast-grade-body>*,body.onepage .area-grid-map,body.onepage .area-grid-layout,body.onepage .outlook-body>*,body.onepage .report-list{min-width:0;max-width:100%;box-sizing:border-box}
+body.onepage .area-grid-layout{display:grid;grid-template-columns:minmax(0,1fr)}
+body.onepage .area-map-scroll,body.onepage .area-table-scroll{min-width:0;max-width:100%;overflow-x:auto}
+body.onepage .area-map-frame:not(:has([aria-pressed="true"])){min-width:0}
+
+.weather-comparison.snow-comparison{grid-template-columns:minmax(0,1fr) minmax(max-content,1fr)}
+.snow-comparison>div:last-child>b{white-space:nowrap}
+@media(max-width:355px){.weather-comparison.snow-comparison{grid-template-columns:minmax(0,1fr)}}
+
+body.onepage .risk-matrix{table-layout:fixed;width:100%;border-collapse:separate;border-spacing:3px;background:white;font-variant-numeric:tabular-nums}
+body.onepage .risk-matrix :is(th,td){padding:0;border:0;text-align:center;background:none;font-size:11px;color:#183955;vertical-align:middle}
+.risk-matrix th:first-child{width:15%}
+.risk-matrix small{display:block;font-size:10px;font-weight:500;line-height:1.2}
+.risk-matrix thead small{color:#587189;margin-bottom:2px}
+body.onepage .risk-matrix button{display:block;width:100%;min-height:36px;padding:3px 0;margin:0;border:0;border-radius:6px;background:#edf3f8;color:#133856;font-size:12px;font-weight:700;line-height:1.2;white-space:normal;cursor:pointer}
+body.onepage .risk-matrix [data-rank="0"]{background:#e0e5ea;color:#465361}
+body.onepage .risk-matrix [data-rank="1"]{background:#dcf4e6;color:#08603c}
+body.onepage .risk-matrix [data-rank="1.5"]{background:#ffe568;color:#493600}
+body.onepage .risk-matrix [data-rank="2"]{background:#ff993f;color:#472000}
+body.onepage .risk-matrix [data-rank="3"]{background:#bf2937;color:white}
+.risk-matrix button:focus-visible{outline:2px solid #005987}
+.matrix-note,.matrix-choice,.matrix-extra{font-size:11px;line-height:1.45;color:#425e75;margin:4px 3px}
+.matrix-extra{background:#fff2da;padding:5px;border-radius:4px;color:#743c08}
+
+body.onepage .risk-matrix button{min-height:54px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:4px 1px;line-height:1.15;font-size:11px;overflow-wrap:anywhere}
+body.onepage .risk-matrix .qty{display:block;line-height:14px;font-size:11px;font-weight:600;max-width:100%;font-variant-numeric:tabular-nums}
+.risk-matrix .qty:first-child{margin-top:3px;border-top:1px solid #16324322;width:90%}
+@media(max-width:360px){body.onepage .risk-matrix .qty{font-size:10px}}
+
+/* Compact observation rows without fixing the region count. */
+body.onepage #app>.observation-panel:has(.report-split){flex-grow:0}
+body.onepage .observation-panel .current-observations :is(th,td){padding-block:0;line-height:1.08}
+body.onepage .observation-panel .obs-status{display:block;margin:auto;padding-block:1px;line-height:1.08}
+body.onepage .observation-panel .region-hazard{height:14px}
+body.onepage .observation-panel .region-hazards{display:flex;justify-content:center}
+
+body.onepage .overall-box .forecast-grade-regions{display:flex;flex-wrap:wrap;gap:3px}
+body.onepage .overall-box .forecast-grade-regions li{box-sizing:border-box;flex:1 0 calc(14.28% - 3px);flex-direction:column;gap:1px;padding:3px 0;letter-spacing:-.025em}
+body.onepage .overall-box .forecast-grade-regions li span{white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
+body.onepage .overall-box .forecast-grade-regions li:nth-child(-n+6){flex-basis:calc(16.66% - 3px)}
+
+/* Two lines per time slot, with shared units above the table. */
+#outlook-title{justify-content:space-between;flex-wrap:wrap}
+
+body.onepage .forecast-outlook .outlook-body{padding:2px 3px}
+body.onepage .risk-matrix{border-spacing:2px}
+.risk-matrix caption{text-align:right;color:#365775;font-size:10px;font-weight:650;padding:2px 4px}
+body.onepage .risk-matrix th:first-child{width:13%}
+body.onepage .risk-matrix thead small{margin:0;font-size:9px}
+body.onepage .risk-matrix button{min-height:32px;height:100%;padding:2px 0;justify-content:center;gap:1px;font-size:clamp(10px,2.65vw,12px);line-height:1.12;border-radius:4px;letter-spacing:-.03em;word-break:keep-all}
+body.onepage .risk-matrix tbody th button{font-weight:850;color:#153853;background:#eaf1f8}
+body.onepage .risk-matrix .qty{font-size:clamp(9px,2.45vw,11px);font-weight:600;line-height:1.12;letter-spacing:-.03em;overflow-wrap:anywhere}
+.risk-matrix .unit-split{opacity:.65}
+body.onepage .forecast-outlook .matrix-note{font-size:10px;line-height:1.3;margin:3px 4px}
+
+/* Compact outlook without limiting longer warnings or expanded details. */
+body.onepage #app>.overall-box{flex-grow:0}
+body.onepage .overall-box .overall-heading{padding-block:2px}
+body.onepage .overall-box .forecast-grade-body{padding-block:2px;gap:2px}
+body.onepage .overall-box .forecast-grade-summary{padding-block:2px}
+body.onepage .overall-box .forecast-grade-reason{gap:0;line-height:1.08}
+body.onepage .overall-box .forecast-grade-regions{row-gap:2px}
+body.onepage .overall-box .forecast-grade-regions li{padding-block:1px;gap:0;line-height:1.06;border-bottom-width:2px}
+
+body.onepage #app>.dash-fold{flex:none;margin:0;padding:0;border:1px solid #648ca9;border-radius:8px;overflow:hidden}
+body.onepage #app>.dash-fold>summary{display:flex;align-items:center;justify-content:flex-start;gap:6px;list-style:none;cursor:pointer;background:linear-gradient(#174c71,#062c49);color:white;padding:6px 9px;min-height:34px;font-size:clamp(12px,3.35vw,15px);line-height:1.2;font-weight:850}
+.dash-fold>summary::-webkit-details-marker{display:none}
+body.onepage .dash-fold>summary::after{content:"";width:7px;height:7px;flex:none;margin:0 4px 0 auto;border:solid #cef2ff;border-width:0 2px 2px 0;transform:rotate(-45deg)}
+body.onepage .dash-fold[open]>summary::after{transform:rotate(45deg)}
+body.onepage .dash-fold>summary small{color:white;font-size:.8em}
+.dash-fold .fold-grade{padding:2px 6px;background:#ffdf24;color:#342300;font-size:11px;border-radius:5px}
+.dash-fold .fold-grade[data-rank="2"]{background:#ff932c}
+.dash-fold .fold-grade[data-rank="3"]{background:#c52330;color:white}
+body.onepage #app:has(>.dash-fold[open])>:is(.observation-panel,.overall-box){display:none}
+body.onepage #app:has(>.dash-fold)>.overall-box{flex-grow:0}
+
+/* Distribute free portrait height only on the collapsed dashboard. */
+@media (orientation:portrait) {
+ body.onepage #app:not(:has(details[open]))>.observation-panel:has(.report-split){flex-grow:1.65}
+ body.onepage #app:not(:has(details[open]))>.overall-box{flex-grow:1}
+ body.onepage #app:not(:has(details[open]))>.overall-box .forecast-grade-body{grid-template-rows:auto auto max-content}
+}
+@media (orientation:portrait) and (min-height:680px) {
+ body.onepage #app:not(:has(details[open])){gap:7px}
+ body.onepage #app:not(:has(details[open]))>.dash-fold>summary{min-height:46px;padding-inline:12px}
+ body.onepage #app:not(:has(details[open]))>.overall-box .forecast-grade-body{padding:5px;gap:5px}
+ body.onepage #app:not(:has(details[open])) .forecast-grade-regions{row-gap:4px}
+ body.onepage #app:not(:has(details[open])) .forecast-grade-summary{padding-block:5px}
+ body.onepage #app:not(:has(details[open])) :is(.overall-heading,.observation-panel>h3){padding-block:6px}
+ body.onepage #app:not(:has(details[open])) .forecast-grade-regions li{gap:3px}
+ body.onepage #app:not(:has(details[open])) .region-hazard{height:16px}
+}
+
+/* Forecast matrix: weather symbols above paired snow/rain totals. */
+.risk-matrix .matrix-key,.risk-matrix .matrix-key span,.risk-matrix .cell-condition{display:flex;align-items:center;justify-content:center;gap:2px}
+.risk-matrix .matrix-key{flex-wrap:wrap;gap:2px 5px;font-weight:700;color:#23445e}
+.risk-matrix .matrix-key b{margin-right:auto}
+.risk-matrix .matrix-key svg,.risk-matrix .cell-condition svg{width:1.1em;height:1.1em;stroke-width:2;flex:none}
+.risk-matrix .matrix-key svg{color:#12628b}
+body.onepage .risk-matrix thead th{background:#163d5c;border-radius:4px;color:white;font-size:clamp(10px,2.8vw,13px);font-weight:850;line-height:1.15;padding:3px 0}
+body.onepage .risk-matrix thead small{color:#bdeaff;font-weight:650;font-size:9px}
+body.onepage .risk-matrix thead th:nth-child(2){background:#086687}
+body.onepage .risk-matrix tbody th button{background:#e3edf6;color:#0b304d;font-size:clamp(10px,2.85vw,13px)}
+body.onepage .risk-matrix tbody :is(th,td){height:1px}
+body.onepage .risk-matrix button{min-height:clamp(30px,4.5dvh,38px);font-weight:850;gap:1px}
+body.onepage .risk-matrix button[data-rank="1"]{background:#e6f6ee;color:#116747}
+body.onepage .risk-matrix button[data-rank="1.5"]{background:#ffea91;color:#503800}
+body.onepage .risk-matrix button[data-rank="2"]{background:#ff952f;color:#3a1b00}
+body.onepage .risk-matrix .qty{color:inherit;font-weight:650;line-height:1.1}
+body.onepage .risk-matrix .cell-condition{flex-wrap:wrap;gap:0 2px;max-width:100%}
+.risk-matrix .unit-split{opacity:.55}
+@media(max-width:375px){.risk-matrix .cell-condition svg{width:.94em;height:.94em}}
+
+.matrix-extra:is(.official-summary,.cold-summary){display:flex;align-items:center;gap:3px 9px;flex-wrap:wrap;padding:5px 7px;border-left:3px solid #e98625;line-height:1.35;word-break:keep-all}
+.matrix-extra.cold-summary{background:#fff8d8;color:#523c03;border-color:#ebbc09}
+.matrix-extra.cold-summary[data-rank="2"]{border-color:#eb781c;background:#ffeddc}
+.matrix-extra.cold-summary[data-rank="3"]{border-color:#bd2635;color:#8d1520;background:#ffe8ed}
+.matrix-extra span{font-weight:700}
+
+/* Mobile monitoring overview */
+body.onepage .check-data{display:inline-grid;place-items:center;vertical-align:middle;border:0;border-radius:4px;background:#891439;color:white;font:bold 10px/1 sans-serif;letter-spacing:0;min-width:16px;height:16px;padding:0}
+.check-note{margin:3px;padding:6px;background:#fff0f4;color:#771134;font-size:12px;line-height:1.4}
+.grade-shape{display:inline-block;width:.9em;height:.9em;vertical-align:middle;margin-right:2px}
+.forecast-grade-symbol .grade-shape{margin:0}
+body.onepage .overall-box .forecast-grade-regions li b{display:flex;align-items:center;gap:1px;font-size:clamp(10px,2.7vw,14px);min-height:16px}
+body.onepage .overall-box .forecast-grade-regions li span{font-size:clamp(10px,2.5vw,12px);padding:1px 0}
+body.onepage .overall-box .forecast-grade-reason{line-height:1.25;gap:3px;color:#0a2035}
+.forecast-grade-reason>b{font-weight:900}
+body.onepage .forecast-grade-reason .metric-badge{justify-self:start;display:inline-block;background:#0a2c45;color:#fff;font-size:clamp(10px,2.8vw,14px);font-weight:800;border-radius:5px;padding:3px 6px}
+body.onepage #app>.dash-fold>summary{min-height:44px}
+
+
+body.onepage .overall-box .forecast-grade-summary{flex-wrap:nowrap}
+body.onepage .overall-box .forecast-grade-reason{flex:1;white-space:normal}
+body.onepage .overall-box .forecast-grade-reason>b{white-space:normal;font-size:clamp(12px,3.1vw,16px)}
+body.onepage .overall-box .forecast-grade-regions li span{white-space:nowrap}
+body.onepage .overall-box .forecast-grade-regions li[data-rank="0"] span{font-size:9px;letter-spacing:-.07em}
+@media(max-height:810px){
+ body.onepage #app:not(:has(details[open])){gap:4px}
+ body.onepage #app:not(:has(details[open])) .overall-heading{padding-block:2px}
+ body.onepage #app:not(:has(details[open])) .forecast-grade-regions li{gap:0}
+ body.onepage #app:not(:has(details[open])) .forecast-grade-summary{padding-block:3px}
+ body.onepage #app:not(:has(details[open]))>.overall-box .forecast-grade-body{padding-block:2px;gap:3px}
+ body.onepage #app:not(:has(details[open]))>.dash-fold>summary{min-height:44px}
+}
+
+body.onepage .overall-box .forecast-grade-regions li[data-rank="0"] span{white-space:normal}
+
+body.onepage .overall-box .forecast-grade-reason[data-one-line="true"]>b{white-space:nowrap;font-size:min(3.1vw,3.82cqi);letter-spacing:-.025em}
+
+body.onepage .forecast-grade-reason:has(.analysis-line){container-type:inline-size;flex:1}
+body.onepage .overall-box .forecast-grade-reason .metric-badge{background:transparent;color:inherit;padding:0;font-weight:900;font-size:min(3.1vw,3.82cqi)}
+body.onepage .overall-box .forecast-grade-reason .analysis-line,body.onepage .overall-box .forecast-grade-reason>b.analysis-line{font-size:min(3.1vw,3.82cqi);letter-spacing:-.042em;white-space:nowrap}
+
+.forecast-grade-body .analysis-more>summary{display:flex;align-items:center;justify-content:space-between;list-style:none;cursor:pointer;background:#e5f2fa;color:#103e61;border:1px solid #87abc3;border-radius:6px;padding:3px 10px;min-height:26px;font-size:12px;font-weight:800}
+.analysis-more>summary::-webkit-details-marker{display:none}
+.analysis-more .analysis-title{display:inline-flex;align-items:center;gap:5px;min-width:0}
+.analysis-more .analysis-title svg{width:14px;height:14px;flex:none}
+.analysis-more>summary::after{content:"";flex:none;width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:-4px 2px 0 8px}
+.analysis-more[open]>summary::after{transform:rotate(225deg);margin-top:4px}
+.analysis-more[open]>summary{margin-bottom:4px}
+body.onepage .analysis-more .analysis-box{padding:6px 9px;border:1px solid #b6cfe0;border-radius:6px;background:#f5faff;color:#122b40}
+body.onepage .analysis-more .analysis-meta{margin:0 0 4px;padding-bottom:4px;border-bottom:1px solid #d8e6f0;font-size:10.5px;line-height:1.35;font-weight:700;color:#2c4d69}
+body.onepage .analysis-more .analysis-items{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+body.onepage .analysis-more .analysis-items li{position:relative;padding-left:11px;font-size:11px;line-height:1.45;font-weight:650;color:#122b40;word-break:keep-all;overflow-wrap:anywhere}
+body.onepage .analysis-more .analysis-items li::before{content:"";position:absolute;left:0;top:.55em;width:5px;height:5px;border-radius:50%;background:#1674bb}
+body.onepage .analysis-more .analysis-items li[data-level="watch"]::before{background:#e07b00}
+body.onepage .analysis-more .analysis-items li[data-level="danger"]::before{background:#c51b25}
+
+body.onepage .observation-panel>h3{
+ display:grid;grid-template-columns:auto max-content 1fr;align-items:center;
+ column-gap:4px;row-gap:2px;white-space:nowrap;line-height:1.15;height:auto;
+ font-size:clamp(11px,3.1vw,14px);padding-inline:6px
+}
+body.onepage .observation-panel>h3 .observation-region-count{font-size:.87em}
+body.onepage .observation-panel>h3 .observation-received{font-size:clamp(8px,2.2vw,11px);justify-self:end}
+body.onepage .observation-panel>h3 .obs-basis{
+ grid-column:1/-1;text-align:right;color:#e5f2fb;font-size:clamp(9px,2.4vw,11px);
+ font-weight:550;letter-spacing:-.02em;line-height:1.15
+}
+body.onepage .observation-panel tr[data-official="2"]{--obs-alert:#ff851b;--obs-ink:#412000}
+body.onepage .observation-panel tr[data-official="3"]{--obs-alert:#c9242c;--obs-ink:#fff}
+body.onepage .observation-panel tr[data-official]>th{border-left-color:var(--obs-alert)!important}
+body.onepage .observation-panel tr[data-official] .obs-status{
+ display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;gap:1px;
+ font-size:clamp(8px,2.2vw,10px);padding:1px 2px;letter-spacing:-.06em;max-width:100%;
+ color:var(--obs-ink);background:var(--obs-alert)
+}
+body.onepage .observation-panel .obs-status small{font:inherit;font-size:.86em;font-weight:600;border-left:1px solid currentColor;padding-left:1px;white-space:nowrap}
+body.onepage .observation-panel .region-hazard[data-official="2"]{color:#412000;background:#ff851b;border:1px solid #b34b00;box-sizing:border-box}
+body.onepage .observation-panel .region-hazard[data-official="3"]{color:white;background:#c9242c;border:1px solid #8e1420;box-sizing:border-box}
+body.onepage .observation-panel>h3>span,body.onepage .observation-panel>h3 .obs-basis{line-height:1.32;overflow:visible}
+body.onepage .observation-panel .current-observations .region-hazards{width:100%;min-width:0;gap:1px}
+body.onepage .observation-panel .current-observations .region-hazard{flex:0 1 auto;min-width:0}
+
+body.onepage .observation-panel .current-observations .obs-status{position:relative;box-sizing:border-box;--lens:clamp(7px,2.1vw,10px);padding-left:3px;padding-right:calc(var(--lens) + 5px)}
+body.onepage .observation-panel .obs-status::after{content:"";position:absolute;right:2px;top:50%;transform:translateY(-50%);width:var(--lens);height:var(--lens);background:center/contain no-repeat url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2020%2020%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%3E%3Ccircle%20cx%3D%228%22%20cy%3D%228%22%20r%3D%225.8%22%2F%3E%3Cpath%20d%3D%22M12.4%2012.4L18%2018%22%2F%3E%3C%2Fsvg%3E");pointer-events:none}
+body.onepage .observation-panel .current-observations :is(tr[data-official] .obs-status,.obs-status.unknown){--lens:7px;font-size:clamp(7px,2vw,10px);padding-left:1px;padding-right:10px;letter-spacing:-.06em}
+
+/* Keep the two observation columns and the original six/seven outlook wrap. */
+@media(max-width:390px) and (orientation:portrait){
+ body.onepage .observation-panel .report-split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:clamp(2px,.85vw,4px)}
+ body.onepage .observation-panel .one-mapcol{min-width:0}
+ body.onepage .observation-panel .report-map{height:auto;flex:1 1 auto;min-height:0}
+ body.onepage .current-observations .obs-region-col{width:20%}
+ body.onepage .current-observations .obs-temp-col{width:21%}
+ body.onepage .current-observations .obs-status-col{width:24%}
+ body.onepage .observation-panel .current-observations :is(th,td){padding-inline:0;font-size:clamp(9px,2.55vw,10px)}
+ body.onepage .observation-panel .current-observations td:first-of-type{font-size:clamp(8px,2.38vw,9.25px)}
+ body.onepage .observation-panel .current-observations .region-hazard{width:clamp(11px,3.5vw,14px)}
+ body.onepage .observation-panel .region-hazard svg{width:clamp(9px,2.8vw,11px);height:auto}
+ body.onepage .overall-box .forecast-grade-regions li:has(.check-data){padding-top:7px}
+ body.onepage .overall-box .forecast-grade-regions .check-data{min-width:12px;height:13px;font-size:8px}
+ body.onepage .overall-box .forecast-grade-regions li:has(.check-data) b{font-size:clamp(9px,2.5vw,10px)}
+ body.onepage #banner.mobile-status{font-size:clamp(10px,3vw,12px);padding:5px 7px;line-height:1.45}
+}
+@media(max-width:420px){
+ body.onepage .current-observations tr[data-obs-id="NAMYANGJU"] .site-name:has(sup){font-size:2.2vw;letter-spacing:-.07em}
+}
