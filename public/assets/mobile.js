@@ -105,7 +105,7 @@ function renderMobile() {
   if (focused?.id) $(focused.id)?.focus({preventScroll:true});
   const health = state.mobile || {};
   const messages = [];
-  if (!health.online) messages.push("인터넷 연결 끊김");
+  if (health.online === false) messages.push("인터넷 연결 끊김");
   if (health.syncing) {
     const last = health.last_received || health.checked;
     const lastLabel = last ? last.slice(11,16) + " 갱신" : "기존 자료";
@@ -126,7 +126,7 @@ function renderMobile() {
   if (!health.forecast_stale && coverage && coverage.received < coverage.total) {
     messages.push(`시·군 예보 ${coverage.received}/${coverage.total}개 구역 수신 · 미수신 구역 평가 제한`);
   }
-  if (health.issue) messages.push(health.issue);
+  if (health.issue && (area?.fallback || area?.unverified || area?.stale || area?.incomplete)) messages.push(health.issue);
   if (health.storage_issue) messages.push(health.storage_issue);
   if (health.storage === "backup") messages.push("이전 정상 저장 자료 표시 중");
   if (health.errors?.length) messages.push(`수신 상태 · ${health.errors.join(" / ")}`);
