@@ -2,8 +2,8 @@ name: Collect Weather & Deploy
 
 on:
   schedule:
-    # 20분 주기 (비공개 저장소 무료 월 2,000분 한도 안전 구간)
-    - cron: "*/20 * * * *"
+    # 10분 주기 (공개 저장소 Actions 무제한 무료)
+    - cron: "*/10 * * * *"
   workflow_dispatch:
     inputs:
       force:
