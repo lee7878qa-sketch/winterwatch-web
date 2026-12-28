@@ -1,0 +1,1615 @@
+<!doctype html><html lang="ko"><head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>스마트 기상위험 관제체계 (Smart Weather Risk Monitoring System)</title><style>
+:root{color-scheme:dark;--bg:#0d1725;--panel:#162538;--line:#314359;--muted:#a7bacd;--blue:#95caff;--green:#88d7b3;--amber:#ffd27f;--red:#ff9d94}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f0f5fb;font:14px system-ui,sans-serif}main{max-width:780px;margin:auto;padding:20px 14px 50px}header{border-bottom:1px solid var(--line);padding-bottom:12px}h1{font-size:24px;margin:5px 0}h2{font-size:17px;margin:20px 0 8px}h3{font-size:15px;margin:0 0 8px}p{line-height:1.65;margin:8px 0}small,.muted{font-size:12px;color:var(--muted)}.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:13px;margin:8px 0}.row{display:flex;gap:8px;justify-content:space-between;align-items:center}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.metric{padding:12px 8px;background:var(--panel);border:1px solid var(--line);border-radius:8px}.big{font-size:25px;font-weight:700}.good{color:var(--green)}.warn{color:var(--amber)}.red{color:var(--red)}.blue{color:var(--blue)}.unknown{color:var(--muted)}.risk{border-left:4px solid var(--amber)}.risk.red{border-left-color:var(--red)}button,a.button{font:inherit;color:#eaf4ff;background:#233a52;border:1px solid #46627b;border-radius:7px;padding:10px 9px;cursor:pointer;text-decoration:none}button.active{background:#9bc5eb;color:#142538}nav{display:flex;gap:5px;margin:15px 0}nav button{flex:1;font-size:12px}table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;padding:10px 4px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:500}tbody tr:last-child td{border:0}tr[data-id]{cursor:pointer}.legend{display:flex;gap:7px 14px;flex-wrap:wrap;font-size:12px;margin:12px 0}a{color:var(--blue)}pre{font:13px/1.65 system-ui;white-space:pre-wrap;overflow-wrap:anywhere}svg{width:100%;height:auto}.notice{border-left:3px solid var(--blue);padding-left:10px}.chip{border:1px solid var(--line);padding:4px 7px;border-radius:4px;font-size:11px}.day{font-size:12px}.small{font-size:12px}#banner{margin-top:12px}.risk p{color:#e4edf6}.links{display:flex;flex-wrap:wrap;gap:8px}.sep{border-top:1px solid var(--line);margin:10px 0}.ack{font-size:12px} @media(max-width:380px){h1{font-size:21px}main{padding:15px 10px}td,th{font-size:11px}}
+
+/* OVERALL_ASSESSMENT_V1 */
+.overall-box{margin:0 0 12px;background:#fff;border:2px solid var(--overall-color);border-radius:12px;overflow:hidden;color:#142c42}
+:is(.overall-box,.forecast-outlook,.official-links) h3{margin:0;padding:8px 10px;color:white;background:linear-gradient(#174c71,#062c49);font-family:inherit;font-size:15px;font-weight:900}
+.overall-grid{display:grid;grid-template-columns:minmax(0,43fr) minmax(0,57fr);padding:10px;gap:8px;align-items:center}
+.overall-main{display:flex;flex-direction:column;gap:5px;border-right:1px solid #b9cbdc;padding-right:6px;min-width:0}.overall-main strong{font-size:clamp(17px,4.6vw,26px);line-height:1.22;color:var(--overall-color);font-weight:900;overflow-wrap:anywhere}.overall-main small,.overall-main span{font-size:11px;color:#40566a}.overall-detail{min-width:0;font-size:12px}.overall-line{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 3px;align-items:center;padding:5px 0;border-bottom:1px solid #d7e1e9;font-size:11px}.overall-line b,.overall-line span{font-weight:800;overflow-wrap:anywhere}.overall-line small{grid-column:1/-1;font-size:10px;color:#40566a;overflow-wrap:anywhere}.overall-foot{padding:7px 10px;background:#f2f6fa;border-top:1px solid #d7e1e9;font-size:10px;color:#40566a;line-height:1.5}
+
+:root{color-scheme:light;--bg:#edf3f9;--panel:#fff;--line:#b9cbdc;--muted:#50687d;--blue:#165d95;--green:#08733b;--amber:#a35b00;--red:#bf2631}
+body{color:#142c42}main{padding:12px 10px 32px}header{padding:12px;background:#073252;color:white;border-radius:10px}header small,header .muted{color:#d5e8f6}h1{font-size:22px}button,a.button{background:#e5eff8;color:#123b59;border-color:#a5bbcf}button.active{background:#073252;color:white}.risk p{color:#183951}.metric{padding:8px 6px}.big{font-size:22px}nav{margin:9px 0}nav button{padding:9px 3px}.report-panel{padding:0;overflow:hidden;border-radius:9px}.report-panel h3{margin:0;background:linear-gradient(100deg,#073252,#14557e);color:#fff;padding:9px 10px;font-size:14px}.report-body{padding:8px}.report-split{display:grid;grid-template-columns:minmax(0,48fr) minmax(0,52fr);gap:6px;align-items:stretch}.report-map{position:relative;min-height:140px;min-width:0;background:#edf6ff;border:1px solid #c6d8e7;border-radius:6px;overflow:hidden}.report-map svg{display:block;width:100%;height:100%;position:absolute;inset:0}.report-list{border:1px solid #c6d8e7;border-radius:6px;overflow:hidden}.report-list table,.hazard-table{table-layout:fixed;font-size:11px}.report-list th,.hazard-table th{background:#e1edf7;color:#244a67;font-weight:700}.report-list td,.report-list th,.hazard-table th,.hazard-table td{padding:6px 3px;font-size:inherit;line-height:1.3}.report-list th:first-child{width:26%}.report-list th:nth-child(2){width:30%}.report-list td:last-child,.report-list th:last-child{text-align:center}.mark{display:inline-block;border-radius:5px;padding:3px 4px;font-weight:700;line-height:1.2}.mark.good{background:#d8f4df}.mark.warn{background:#fff0cc}.mark.red{background:#ffe0e0}.mark.unknown{background:#e8edf2}.report-legend{display:flex;flex-wrap:wrap;gap:5px 10px;margin:8px 0 0;font-size:11px}.report-note{font-size:10px;line-height:1.45;color:var(--muted);margin:7px 0 0}.hazard-table th:first-child{width:18%}.hazard-table th:nth-child(2){width:29%}.hazard-table th:nth-child(3){width:24%}.hazard-table td{vertical-align:middle}.hazard-table td:first-child{font-weight:700}.hazard-table td:nth-child(3){font-size:10px}.hazard-table td:last-child{font-size:10px;overflow-wrap:anywhere}.hazard-table tbody tr:nth-child(even){background:#f4f8fc}
+
+/* REFERENCE_STYLE_V1 */
+:root{color-scheme:light;--bg:#f2f5f8;--panel:#fff;--line:#a6bbce;--muted:#40566a;--blue:#075ba0;--green:#087b0b;--amber:#a85a00;--red:#d80000}
+body{font-family:'Noto Sans KR','Noto Sans CJK KR','Malgun Gothic','Nanum Gothic',sans-serif;font-weight:600;color:#101b24;background:linear-gradient(#fff,#edf3f9);letter-spacing:-.035em}main{padding:10px 6px 30px}header{background:linear-gradient(110deg,#00223d,#073e69);border:1px solid #123e63;border-radius:9px;padding:10px}header small,header .muted{color:#e0edf7}h1{font-weight:900;font-size:23px}h2{font-weight:850}button,a.button{font-weight:700}nav button{border-radius:5px}button.active{background:linear-gradient(#185680,#00243f)}.metric{border-radius:6px;padding:7px}.big{font-weight:900}.report-panel{padding:0;overflow:hidden;border:1px solid #577e9e;border-radius:11px;box-shadow:0 1px 2px #123c5b18;margin:9px 0;background:linear-gradient(180deg,#fff 70%,#f1f6fb)}.report-panel h3{font-size:15px;font-weight:900;letter-spacing:-.045em;padding:7px 9px;background:linear-gradient(112deg,#00213c 15%,#073e67 56%,#002844 100%);color:#fff;border-bottom:1px solid #587b97;display:flex;align-items:center;gap:5px}.report-body{padding:6px}.report-split{display:grid;grid-template-columns:minmax(0,37fr) minmax(0,34fr) minmax(0,29fr);align-items:stretch;gap:5px}.report-map{border:0;background:linear-gradient(135deg,#f6fbff,#eaf3ff);border-radius:7px;min-height:0;min-width:0;position:relative;overflow:hidden}.report-map svg{position:absolute;inset:0;width:100%;height:100%;overflow:hidden}.report-list,.ref-legend{border:1px solid #87a4bf;border-radius:7px;overflow:hidden;min-width:0;background:#fff}.subhead{background:linear-gradient(#688da9 0%,#0a3c64 42%,#022b4b 100%);color:white;font-size:10px;font-weight:900;text-align:center;padding:5px 1px;line-height:1.2;white-space:nowrap}.report-list table{font-size:11px;table-layout:fixed}.report-list td{padding:5px 2px;border-bottom:1px solid #c7d4e0;line-height:1.15;white-space:nowrap}.report-list th:first-child,.report-list td:first-child{width:47%;text-align:left}.report-list td:last-child{width:53%;text-align:center}.report-list tr:nth-child(even){background:#f1f6fa}.mark{display:inline-flex;align-items:center;justify-content:center;gap:2px;white-space:nowrap;font-weight:850;padding:3px 3px;border-radius:5px;font-size:inherit;line-height:1.15;min-width:0}.mark.good{color:#076d0c;background:linear-gradient(90deg,#e4f9e5,#bdf0c3)}.mark.warn{color:#885300;background:linear-gradient(90deg,#fff4c3,#ffe082)}.mark.red{color:#a10000;background:linear-gradient(90deg,#ffe5e3,#ffbfc0)}.mark.unknown{color:#535e69;background:#e5e8eb}.mark .symbol{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;font-size:.8em;width:1.25em;height:1.25em;background:currentColor;flex-shrink:0}.mark .symbol i{color:#fff;font-style:normal;font-weight:900}.ref-legend ul{list-style:none;margin:0;padding:4px 3px;font-size:10px;font-weight:800;line-height:1.35}.ref-legend li{display:flex;gap:3px;align-items:center;margin:6px 0;white-space:normal}.ref-dot{display:inline-block;border-radius:50%;width:10px;height:10px;flex:0 0 10px}.report-note{font-size:10px;font-weight:500;line-height:1.4;margin:5px 1px 0;color:#465e72}.hazard-table{border-collapse:separate;border-spacing:0;border:1px solid #8ca7bc;border-radius:6px;overflow:hidden;font-size:11px;table-layout:fixed}.hazard-table th{background:linear-gradient(#47789f,#0b3861 48%,#073254);color:white;font-weight:850;text-align:center;padding:6px 2px;border-right:1px solid #99afc4;border-bottom:1px solid #7897af}.hazard-table td{border-bottom:1px solid #c6d5e2;border-right:1px solid #c6d5e2;padding:6px 3px;vertical-align:middle;font-weight:700;color:#111d25;font-size:11px;text-align:center}.hazard-table td:last-child{border-right:0;font-size:10px;text-align:left;overflow-wrap:anywhere}.hazard-table th:last-child{border-right:0}.hazard-table tbody tr:last-child td{border-bottom:0;border-right:1px solid #c6d5e2}.hazard-table tbody tr:last-child td:last-child{border-right:0}.hazard-table th:nth-child(1){width:19%}.hazard-table th:nth-child(2){width:24%}.hazard-table th:nth-child(3){width:25%}.hazard-table tbody tr:nth-child(even){background:#eff5fa}.hazard-name{display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}.hazard-name svg{width:15px;height:15px;flex:none;color:#086bd0}.ref-temp{font-size:10px;color:#38546a;font-weight:600}.ref-region{display:flex;flex-direction:column;gap:2px;padding-left:2px}.report-panel .mark{font-size:10px}.report-panel .mark .symbol{display:none}.ref-legend .subhead{white-space:normal}.report-list td:last-child .mark{max-width:100%;padding:3px 2px}.report-map g{cursor:pointer}.report-panel h3 svg{width:16px;height:16px;flex:none}
+@media(min-width:500px){.subhead{font-size:13px}.report-list table,.hazard-table,.hazard-table td{font-size:14px}.report-panel .mark{font-size:12px}.report-panel .mark .symbol{display:inline-flex}.ref-legend ul{font-size:12px;padding:6px}.ref-legend li{margin:9px 0}.report-note{font-size:11px}.ref-temp{font-size:11px}.hazard-table td:last-child{font-size:12px}.report-panel h3{font-size:18px}.hazard-name svg{width:20px;height:20px}.report-list td{padding:5px 3px}}
+@media(max-width:365px){.report-body{padding:4px}.report-split{gap:3px;grid-template-columns:minmax(0,36fr) minmax(0,36fr) minmax(0,28fr)}.ref-legend ul{font-size:9px}.report-list table{font-size:10px}.report-panel .mark{font-size:9px}.ref-temp{font-size:9px}.hazard-table,.hazard-table td{font-size:10px}.hazard-table td:last-child{font-size:9px}}
+
+/* COMPACT_OVERALL_V1 */
+.overall-main strong{font-size:clamp(28px,8.5vw,48px);line-height:1.12;letter-spacing:-.06em;word-break:keep-all;overflow-wrap:normal}
+.overall-main strong.is-limited{font-size:clamp(18px,5.2vw,30px)}
+.ref-observed{display:block;font-size:9px;line-height:1.35;font-weight:600;color:#526d82;white-space:normal;overflow-wrap:anywhere}
+.ref-observed.is-old{color:#94600c}
+
+/* ONEPAGE_RISK_V1 */
+body.onepage main{--dashboard-gap:4px;padding:2px 5px 2px}
+body.onepage header{padding:6px 9px;border-radius:7px}
+body.onepage #app{display:flex;flex-direction:column;gap:var(--dashboard-gap);min-width:0}
+body.onepage #banner:empty+#app{margin-block-start:var(--dashboard-gap)}
+body.onepage header small{font-size:10px;line-height:1.2}
+body.onepage h1{font-size:clamp(18px,5vw,24px);margin:2px 0;line-height:1.25}
+body.onepage #updated{font-size:10px;line-height:1.3}
+body.onepage #banner{margin:4px 0}
+body.onepage #banner small{font-size:10px}
+body.onepage #banner button{font-size:11px;padding:4px 7px}
+body.onepage nav{margin:3px 0 4px;gap:4px}
+body.onepage nav button{padding:6px 1px;font-size:11px}
+body.onepage .overall-box{margin:0 0 5px;border-radius:8px}
+body.onepage :is(.overall-box,.forecast-outlook,.official-links,.report-panel) h3{padding:5px 7px;font-size:13px;line-height:1.25}
+body.onepage .overall-grid{padding:5px 7px;gap:6px;align-items:center;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+body.onepage .overall-main{gap:1px}
+body.onepage .overall-main strong{font-size:clamp(27px,8vw,42px);line-height:1.1}
+body.onepage .overall-main strong.is-limited{font-size:21px}
+body.onepage .overall-main small,body.onepage .overall-main span{font-size:10px;line-height:1.25}
+body.onepage .overall-detail{font-size:11px}
+body.onepage .overall-line{padding:2px 0;font-size:10px;line-height:1.25}
+body.onepage .overall-line small{font-size:9px;line-height:1.2}
+body.onepage .overall-foot{padding:4px 7px;font-size:9px;line-height:1.25}
+body.onepage .report-panel{margin:5px 0;border-radius:8px}
+body.onepage .report-body{padding:4px}
+body.onepage .report-split{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;align-items:stretch}
+body.onepage .one-mapcol{display:flex;flex-direction:column;gap:3px;min-width:0}
+body.onepage .report-map{flex:1;min-height:103px}
+body.onepage .ref-legend .subhead,body.onepage .report-list .subhead{font-size:10px;padding:3px 1px}
+body.onepage .ref-legend ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:3px;margin:0;gap:2px;font-size:9px;line-height:1.2}
+body.onepage .ref-legend li{margin:0;gap:2px;white-space:normal;display:flex;align-items:center}
+body.onepage .ref-dot{width:8px;height:8px;min-width:8px;flex:none}
+body.onepage .report-list{display:flex;flex-direction:column}
+body.onepage .report-list table{flex:1;font-size:11px}
+body.onepage .report-list td{padding:2px 3px;line-height:1.1}
+body.onepage .ref-region{gap:0}
+body.onepage .ref-temp{font-size:10px;line-height:1.1}
+body.onepage .ref-observed{font-size:8px;line-height:1.15;white-space:normal}
+body.onepage .report-panel .mark{padding:2px 3px;font-size:10px}
+body.onepage .report-note{font-size:9px;line-height:1.2;margin:3px 0 0}
+body.onepage .hazard-table th,body.onepage .hazard-table td{padding:4px 2px;font-size:10px;line-height:1.25}
+body.onepage .hazard-name svg{width:13px;height:13px}
+body.onepage .hazard-table td:nth-child(3),body.onepage .hazard-table td:last-child{font-size:9px}
+body.onepage footer{display:none}
+body.onepage header small{display:none}
+body.onepage header{padding:5px 8px}
+body.onepage #updated{font-size:9px}
+body.onepage :is(.overall-box,.forecast-outlook,.official-links,.report-panel) h3{padding:3px 6px;font-size:12px}
+body.onepage .report-panel h3 svg{width:14px;height:14px}
+body.onepage .overall-grid{padding:3px 6px}
+body.onepage .overall-main strong{font-size:clamp(25px,7vw,38px)}
+body.onepage .overall-main span{font-size:9px}
+body.onepage .overall-detail{font-size:10px}
+body.onepage .overall-line{padding:1px 0}
+body.onepage .overall-foot{padding:3px 6px;line-height:1.15}
+body.onepage .ref-region{display:grid;grid-template-columns:auto 1fr;column-gap:3px;align-items:baseline}
+body.onepage .ref-observed{grid-column:1/-1;font-size:8px}
+body.onepage .report-list td:first-child{width:58%}
+body.onepage .report-list td:last-child{width:42%}
+body.onepage .report-list td{padding:2px;line-height:1.05}
+body.onepage .ref-temp{font-size:10px}
+body.onepage .hazard-table th,body.onepage .hazard-table td{padding:3px 2px;line-height:1.1}
+body.onepage .report-map{min-height:83px}
+body.onepage .report-note{font-size:9px;line-height:1.15}
+body.onepage .report-panel .mark{font-size:9px}
+body.onepage .overall-box,body.onepage .report-panel{margin:3px 0}
+body.onepage .overall-grid{padding:2px 5px}
+body.onepage .report-body{padding:3px}
+body.onepage .report-note{margin:2px 0 0}
+body.onepage .hazard-table th,body.onepage .hazard-table td{padding:2px}
+body.onepage #banner button{padding:3px 6px}
+body.onepage nav button{padding:4px 1px}
+body.onepage .report-list td{padding:1px 2px}
+
+
+@media(max-width:350px){body.onepage .report-panel .mark{font-size:9px}body.onepage .hazard-table th{font-size:9px}}
+
+/* ONEPAGE_FILL_V1 */
+/* Fill the visible viewport without hiding overflow or changing other tabs. */
+@media(min-height:620px){
+body.onepage main{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding-bottom:4px}
+body.onepage main>header,body.onepage main>#banner,body.onepage main>nav{flex:0 0 auto}
+body.onepage #app{flex:1 0 auto}
+body.onepage #app>.overall-box,body.onepage #app>.report-panel{display:flex;flex-direction:column;margin:0;flex:1 0 auto}
+body.onepage #app>.report-panel:has(.report-split){flex-grow:2.2}
+body.onepage #app>.report-panel:has(.hazard-table){flex-grow:1.4}
+body.onepage .overall-grid{flex:1 0 auto;align-items:center}
+body.onepage .report-panel>.report-body{display:flex;flex-direction:column;flex:1 0 auto;gap:3px}
+body.onepage .report-split{flex:1 0 auto;align-items:stretch}
+body.onepage .report-list table{flex:1 1 auto;height:auto}
+body.onepage .report-list tbody tr{height:20%}
+body.onepage .hazard-table{flex:1 0 auto}
+body.onepage .hazard-table tbody tr{height:30%}
+}
+@media(min-height:650px){
+ body.onepage .overall-grid{padding:5px 7px}
+ body.onepage .overall-main strong{font-size:clamp(30px,9vw,48px)}
+ body.onepage .overall-main strong.is-limited{font-size:clamp(20px,5.5vw,30px)}
+ body.onepage .overall-main small,body.onepage .overall-main span{font-size:11px}
+ body.onepage .overall-detail,body.onepage .overall-line{font-size:11px}
+ body.onepage .overall-line{padding:3px 0}
+ body.onepage :is(.overall-box,.forecast-outlook,.official-links,.report-panel) h3{font-size:13px;padding:5px 6px}
+ body.onepage .ref-region b{font-size:12px}
+ body.onepage .ref-temp{font-size:11px}
+ body.onepage .ref-observed{font-size:9px}
+ body.onepage .report-panel .mark{font-size:10px}
+ body.onepage .hazard-table th,body.onepage .hazard-table td{font-size:11px}
+ body.onepage .hazard-table td:nth-child(3),body.onepage .hazard-table td:last-child{font-size:10px}
+}
+
+
+/* ONEPAGE_TITLE_V1 */
+body.onepage header h1{font-size:clamp(22px,6.4vw,32px);font-weight:900;line-height:1.16;margin:2px 0 3px;letter-spacing:-.045em}
+body.onepage :is(.overall-box,.forecast-outlook,.official-links,.report-panel) h3{font-size:14px;line-height:1.18;font-weight:900;padding:4px 7px}
+body.onepage .overall-grid{padding:2px 6px;gap:5px}
+body.onepage .overall-main{gap:0}
+body.onepage .overall-main strong{font-size:clamp(26px,8vw,42px);line-height:1.05}
+body.onepage .overall-main strong.is-limited{font-size:clamp(18px,5.3vw,29px)}
+body.onepage .overall-line{grid-template-columns:3em minmax(0,1fr) minmax(0,1.45fr);gap:1px 6px;padding:1px 0;line-height:1.15}.overall-line .overall-status{text-align:center;white-space:nowrap}.overall-line .overall-evidence{text-align:right;color:#38546a;font-size:.93em;line-height:1.15}
+body.onepage .overall-foot{padding:3px 6px;line-height:1.15}
+@media(max-height:619px){
+ body.onepage :is(.overall-box,.forecast-outlook,.official-links,.report-panel) h3{font-size:13px;padding:2px 6px}
+}
+@media(min-height:620px){
+ body.onepage #app>.overall-box{flex-grow:.15}
+ body.onepage #app>.report-panel:has(.report-split){flex-grow:2.7}
+ body.onepage #app>.report-panel:has(.hazard-table){flex-grow:1.75}
+}
+
+h1 .heading-en{display:block;font-size:calc(1em - 3pt);margin-top:3px}
+header #updated{text-align:right}
+header #updated:empty{display:none}
+.heading-row{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}.heading-row #sound{flex:none;white-space:nowrap;font-size:10px;line-height:1.2;padding:3px 5px}.heading-row h1{flex:1;min-width:0;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}.heading-row .heading-en{width:max-content;white-space:nowrap;line-height:1.25;letter-spacing:-.025em}#banner:empty{display:none}
+.report-list .region-reason{display:block;margin-top:1px;font-size:10px;line-height:1.1;color:#38546a;white-space:normal;overflow-wrap:anywhere}
+.report-list .region-reason.is-good{white-space:nowrap;letter-spacing:-.035em;font-size:clamp(8px,2.15vw,10px)}
+body.onepage .report-list td{padding-block:2px}body.onepage .report-list td:last-child .mark{padding-block:2px}
+body.onepage .report-list td:first-child{width:clamp(64px,34%,84px)}body.onepage .report-list td:last-child{width:auto;text-align:left;padding-inline-start:4px}
+.region-grade-row{display:flex;align-items:center;gap:3px;flex-wrap:nowrap}.region-grade-row .mark,.region-grade-row .region-hazards{flex:none}
+.region-hazards{display:inline-flex;gap:4px;align-items:center;white-space:nowrap}
+.region-hazards .region-hazard{position:relative;display:inline-flex;align-items:center;justify-content:center;width:20px;height:21px;padding:1px;border:1px solid currentColor;border-radius:4px;background:#fff;box-shadow:none}
+.region-hazard svg{width:13px;height:13px;flex:none}
+.region-hazard span{position:absolute;bottom:-1px;right:-1px;min-width:8px;height:8px;line-height:8px;border-radius:50%;font-size:7px;text-align:center;background:#fff;font-weight:900}
+.region-hazard.good{color:#087b0b}.region-hazard.warn{color:#885300}.region-hazard.red{color:#a10000}.region-hazard.unknown{color:#535e69}
+.region-hazard-detail:not([hidden]){display:block;margin-top:2px;font-size:10px;line-height:1.25;white-space:normal;color:#38546a}
+@media(max-width:420px){.region-hazards .region-hazard{width:17px;height:19px}.region-hazard svg{width:11px;height:11px}}
+@media(max-width:480px){body.onepage .report-list td:first-child{width:58px}.region-grade-row .region-hazards{gap:2px}}
+body.onepage .report-list table{width:min(100%,208px);margin-inline:auto}body.onepage .report-list td:first-child{width:42%;padding-inline-end:13px}body.onepage .report-list .ref-region{display:grid;grid-template-columns:3em max-content;justify-content:start;column-gap:2px;padding-left:0}body.onepage .report-list td:last-child{padding-inline-start:5px}@media(max-width:420px){body.onepage .report-list td:first-child{width:37%;padding-inline-end:9px}body.onepage .report-list td:last-child{padding-inline-start:3px}}
+@media(max-width:360px){body.onepage .report-list td:first-child{width:34%;padding-inline-end:4px}body.onepage .report-list td:last-child{padding-inline-start:2px}.region-hazards .region-hazard{width:15px}.region-grade-row{gap:2px}}
+body.onepage .ref-legend ul{display:flex;flex-wrap:nowrap;justify-content:space-evenly;gap:2px;padding:4px 2px;font-size:clamp(8px,2.55vw,11px)}body.onepage .ref-legend li{white-space:nowrap;gap:2px}body.onepage .ref-legend .ref-dot{width:6px;height:6px;flex:0 0 6px}
+body.onepage .report-list .ref-region>b{padding-inline-start:5px}
+.criteria-panel .criteria-limited{display:block;margin-top:2px;color:#885300}
+.criteria-levels{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:3px 6px;margin:0}
+.criteria-levels dt{align-self:start;padding:1px 4px;border-radius:3px;background:#fff1d4;color:#714700;line-height:1.3}
+.criteria-levels dt:last-of-type{background:#fce5e5;color:#8d2020}
+.criteria-levels dd{margin:0;line-height:1.35}
+.criteria-applied{display:block;margin-top:3px;color:#465e72}
+body.onepage #app{flex:0 0 auto}body.onepage #app>.report-panel:has(.report-split),body.onepage #app>.overall-box{flex:0 0 auto}body.onepage .report-list table{flex:0 0 auto}body.onepage .report-list tbody tr{height:auto}body.onepage .report-map{min-height:clamp(103px,23vw,155px)}
+body.onepage #app>.trend-panel{flex:0 0 auto}
+.trend-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 8px;background:#073e67}
+body.onepage .trend-heading h3{margin:0;padding:0;background:none;border:0}
+.trend-heading select{max-width:36%;padding:2px 4px;font:inherit;font-size:11px;color:#17334a;background:#fff;border:1px solid #8ca7bc;border-radius:4px}
+.trend-content{padding:3px 8px 6px}
+.trend-content svg{display:block;width:100%;height:124px}
+.trend-legend{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:3px 10px;color:#17334a;font-size:10px}
+.trend-legend span::before{content:'';display:inline-block;width:7px;height:4px;margin-inline-end:4px;vertical-align:middle;background:var(--trend-color)}
+.trend-temp{--trend-color:#075a9b}.trend-rain{--trend-color:#1479bc}.trend-snow{--trend-color:#7252a3}.trend-wind{--trend-color:#a15b10}
+.grade-guide{border-top:1px solid #c7d4e0;font-size:10px;color:#17334a}
+.ref-legend .grade-legend-heading{display:flex;align-items:center;justify-content:flex-start;gap:4px;padding-inline:3px;white-space:nowrap}.grade-legend-heading>span{flex:1;text-align:center}
+.guide-toggle{flex:none;border:1px solid #a4bed2;padding:1px 3px;background:#fff;color:#17334a;font-size:clamp(8px,2.3vw,10px);white-space:nowrap}
+.grade-guide:not([hidden]){background:#f2f7fb;padding:2px 5px}
+.grade-guide dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px;margin:0;padding:2px 5px 5px;line-height:1.25}
+
+.grade-guide dt{font-weight:850}
+.grade-guide dd{margin:0;color:#38546a}
+.criteria-panel .report-note a{color:#075a9b;text-decoration:underline}
+.grade-guide dt{display:flex;align-items:center;gap:4px}.grade-guide .grade-dot{width:7px;height:7px;border-radius:50%;background:#8a929a}.grade-guide .grade-dot[data-rank="1"]{background:#07830c}.grade-guide .grade-dot[data-rank="2"]{background:#ef9b00}.grade-guide .grade-dot[data-rank="3"]{background:#d50000}
+.overall-main strong.is-good{color:#101820}
+.overall-main strong{display:flex;align-items:center;justify-content:center;gap:.18em;width:100%}.overall-main .overall-grade-symbol{display:inline-flex;align-items:center;gap:2px;font-size:inherit;line-height:1}.overall-grade-dot{display:block;flex:none;width:.8em;height:.8em;border-radius:50%;background:var(--overall-color)}
+body.onepage .overall-main strong .overall-grade-symbol{font-size:inherit;color:#000}
+.overall-summary-title{font-size:calc(1em + 1pt)}
+.overall-line .overall-hazard-label{font-size:calc(1em + 1pt);letter-spacing:.24em;white-space:nowrap}
+.summary-heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:2px 4px;margin-bottom:2px}
+.overall-box>.criteria-panel{border-top:1px solid #d7e1e9;background:#f2f7fb}
+.decision-rules{border-top:1px solid #d7e1e9;background:#f2f7fb;color:#17334a;font-size:11px;line-height:1.35;padding:6px}
+.decision-rules h4{margin:0 0 4px;color:#103553;font-size:12px;font-weight:850}
+.decision-rules .decision-grade-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;list-style-position:inside;margin:0;padding:0}
+.decision-grade-list li{min-width:0;padding:4px clamp(3px,1vw,6px);border:1px solid #c6d6e3;border-radius:5px;background:#fff;color:#52677b}
+.decision-grade-list li::marker{font-weight:850;color:var(--decision-color)}
+.decision-grade-list b{color:var(--decision-color);font-size:clamp(9px,2.6vw,11px);white-space:nowrap}
+.decision-grade-list span{display:block;word-break:keep-all;overflow-wrap:anywhere}
+.decision-grade-list [data-rank="3"]{--decision-color:#aa1320;border-color:#e8b4bb}
+.decision-grade-list [data-rank="2"]{--decision-color:#895500;border-color:#e2c68d}
+.decision-grade-list [data-rank="1"]{--decision-color:#087126;border-color:#b6d3be}
+.decision-grade-list [data-rank="0"]{--decision-color:#4e6171}
+.decision-rules>.criteria-panel{margin-top:7px;padding-top:6px;border-top:1px solid #c6d6e3}
+.criteria-hazards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.criteria-hazard-toggle{display:flex;align-items:center;justify-content:center;gap:3px;min-width:0;padding:4px 2px;border:1px solid #c6d6e3;border-radius:5px;background:#fff;color:#17334a;font-size:clamp(10px,2.4vw,12px);font-weight:850;white-space:nowrap}
+.criteria-hazard-toggle::after{content:'▸';color:#486880}
+.criteria-hazard-toggle[aria-expanded="true"]{border-color:#8eb3ce;background:#e5f2fc}
+.criteria-hazard-toggle[aria-expanded="true"]::after{content:'▾'}
+.criteria-hazard-toggle:focus-visible,.criteria-sources>summary:focus-visible{outline:2px solid #1674bb;outline-offset:-2px}
+.criteria-hazard-body{margin-top:4px;padding:5px 6px;border:1px solid #c6d6e3;border-radius:5px;background:#fff}
+.criteria-sources{margin-top:5px;color:#405b72}
+.criteria-sources>summary{cursor:pointer;font-size:10px;font-weight:700}
+.forecast-grade-body{display:grid;gap:4px;padding:4px 5px;background:#fff}
+.forecast-grade-summary,.forecast-grade-regions li{--grade-ink:#4e6171;--grade-bg:#edf1f5;--grade-border:#bdc9d2;background:var(--grade-bg)}
+.forecast-grade-body [data-rank="1"]{--grade-ink:#087126;--grade-bg:#eef8f0;--grade-border:#b0cfb9}
+.forecast-grade-body [data-rank="2"]{--grade-ink:#895500;--grade-bg:#fff3d9;--grade-border:#ddb05d}
+.forecast-grade-body [data-rank="3"]{--grade-ink:#aa1320;--grade-bg:#fce9eb;--grade-border:#d83d4b}
+.forecast-grade-summary{display:flex;align-items:center;gap:8px;padding:4px 8px;border-radius:6px}
+.forecast-grade-status{display:flex;align-items:center;gap:4px;flex:none;padding-inline-end:8px;border-inline-end:1px solid var(--grade-border);color:var(--grade-ink);font-size:clamp(15px,4.2vw,24px);line-height:1.15;white-space:nowrap}
+.forecast-grade-symbol{display:grid;place-items:center;width:1.2em;height:1.2em;border-radius:50%;background:var(--grade-ink);color:#fff;font-size:.8em;font-weight:900}
+.forecast-grade-reason{display:grid;gap:2px;min-width:0;font-size:clamp(11px,3.25vw,16px);line-height:1.25;word-break:keep-all;overflow-wrap:anywhere}
+.forecast-grade-reason small{color:#405b72;font-size:clamp(9px,2.4vw,11px)}
+.warning-group-list{display:grid;gap:3px;min-width:0}
+.warning-group-head{font-size:clamp(10px,2.6vw,12px);font-weight:800;color:#4a1d24;line-height:1.2}
+.warning-group-line{display:flex;align-items:baseline;gap:5px;min-width:0;font-size:clamp(11px,3vw,14px);line-height:1.3;color:#1b2c3b;word-break:keep-all}
+.warn-tag{flex:none;display:inline-block;padding:1px 5px;border-radius:4px;font-size:clamp(10px,2.6vw,12px);font-weight:800;line-height:1.25;white-space:nowrap;color:#fff;background:#c51b25}
+.warn-tag[data-level="2"]{background:#ef7900}
+.warn-tag[data-level="prelim"]{background:#e5bd00;color:#112539}
+.warn-tag[data-level="analysis"]{background:#174c71}
+.paren-sm{font-size:calc(1em - 2pt)}
+.separated-analysis{margin:8px 0 2px;padding:7px 10px;border:1px solid #d7e2ec;border-radius:9px;background:#f7fafd}
+.adv-group{display:grid;gap:3px;margin-top:6px}
+.adv-group:first-of-type{margin-top:2px}
+.adv-date{font-size:clamp(11px,2.8vw,13px);font-weight:800;color:#174c71;border-bottom:1px solid #d5e2ec;padding-bottom:2px}
+.adv-list{list-style:none;margin:0;padding:0;display:grid;gap:3px}
+.adv-item{display:flex;align-items:baseline;gap:5px;font-size:clamp(11px,2.9vw,13.5px);line-height:1.3;color:#1b2c3b;word-break:keep-all}
+.adv-tag{flex:none;display:inline-block;padding:1px 5px;border-radius:4px;font-size:clamp(10px,2.5vw,11.5px);font-weight:800;line-height:1.25;white-space:nowrap;color:#342300;background:#ffdf24}
+.adv-tag[data-lvl="watch"]{background:#ef7900;color:#fff}
+.adv-tag[data-lvl="danger"]{background:#c51b25;color:#fff}
+.adv-lvl{margin-left:3px;font-size:calc(1em - 2pt);font-weight:700;color:#8a4b00}
+.adv-lvl[data-lvl="danger"]{color:#b01e26}
+#official-warning-details .official-by-type{list-style:none;margin:0;padding:4px 8px 7px;display:grid;gap:6px}
+#official-warning-details .official-type-group{display:grid;grid-template-columns:1fr;padding:6px 8px;border:1px solid #d5dfe8;border-radius:7px;background:#fff;gap:4px}
+#official-warning-details .official-type-head{display:flex;align-items:center;gap:6px;width:100%;font-size:12px;color:#1b2c3b;padding-bottom:3px;border-bottom:1px solid #e2e8ee}
+#official-warning-details .official-type-items{list-style:none;margin:0;padding:0;display:grid;gap:0;width:100%}
+#official-warning-details .official-type-items li{display:grid;grid-template-columns:minmax(56px,auto) minmax(0,1fr);align-items:baseline;gap:12px;width:100%;font-size:12px;line-height:1.3;color:#1b2c3b;padding:4px 0;border-top:1px dashed #e2e8ee}
+#official-warning-details .official-type-items li:first-child{border-top:0;padding-top:2px}
+#official-warning-details .official-type-items li:last-child{padding-bottom:1px}
+#official-warning-details .official-type-items li>b{flex:none;white-space:nowrap}
+#official-warning-details .official-type-items small{color:#4a6073;font-size:clamp(9.5px,2.7vw,11px);text-align:left;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#official-warning-details .official-empty{margin:0;padding:8px 10px;font-size:12px;color:#355166}
+.rs-head .rs-title>span.rs-grade-pill{padding:2px 9px;border-radius:999px;font-size:12px;font-weight:800;line-height:1.35}
+.rs-chips{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 6px}
+.rs-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:800;background:#edf2f7;color:#1b2c3b;border:1px solid #cbd7e2}
+.rs-chip[data-rank="3"]{background:#ffe5e7;color:#9f1220;border-color:#e48b94}
+.rs-chip[data-rank="2"]{background:#fff0dc;color:#8f4700;border-color:#eab576}
+.rs-chip[data-rank="1.5"]{background:#fff7cc;color:#735300;border-color:#e5cb5b}
+.rs-chip[data-rank="1"]{background:#e6f6ec;color:#0a6830;border-color:#9ed1b0}
+.rs-chip[data-rank="0"]{background:#eef1f4;color:#4f5f6d;border-color:#c6cfd7}
+.rs-times{margin-top:6px;padding:5px 8px;border-radius:6px;background:#f3f7fb;border:1px solid #d5e0ea;font-size:11.5px;line-height:1.45;color:#1b2c3b}
+.rs-times b{display:block;font-size:11px;color:#174c71;margin-bottom:2px}
+.rs-fold{margin:0;border:1px solid #d4dfe8;border-radius:8px;background:#fff;overflow:hidden}
+.rs-fold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:8px 10px;font-size:12.5px;font-weight:800;color:#174c71;background:#f3f7fb}
+.rs-fold>summary::-webkit-details-marker{display:none}
+.rs-fold>summary::after{content:'';width:7px;height:7px;border:solid #174c71;border-width:0 2px 2px 0;transform:rotate(45deg);margin-right:3px;margin-top:-3px;transition:transform .15s}
+.rs-fold[open]>summary::after{transform:rotate(225deg);margin-top:3px}
+.rs-fold-body{padding:6px 8px}
+.rs-place-grid{display:flex;flex-wrap:wrap;gap:5px}
+.rs-place-grid .rs-risk{margin:0;padding:4px 8px;border-radius:6px;font-size:11.5px;font-weight:700;line-height:1.25}
+.rs-place-grid .rs-risk[data-rank="3"]{background:#ffe5e7;color:#9f1220;border-color:#e48b94}
+.rs-place-grid .rs-risk[data-rank="2"]{background:#fff0dc;color:#8f4700;border-color:#eab576}
+.rs-place-grid .rs-risk[data-rank="1.5"]{background:#fff7cc;color:#735300;border-color:#e5cb5b}
+#region-sheet .area-map-tile{stroke:#ffffff70;stroke-width:.04}
+#region-sheet .area-map-tile[aria-pressed="true"]{stroke:#001a33;stroke-width:.2;filter:brightness(1.06)}
+.rs-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 12px;margin:5px 0 4px;font-size:11px;font-weight:700;color:#344e63}
+.rs-legend span{display:inline-flex;align-items:center;gap:4px}
+.rs-legend i{display:inline-block;width:9px;height:9px;border-radius:2px}
+.forecast-grade-regions{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;list-style:none;margin:0;padding:0}
+.forecast-grade-regions li{display:flex;align-items:center;justify-content:center;gap:clamp(2px,.9vw,7px);min-width:0;padding:4px 1px;border:1px solid var(--grade-border);border-radius:5px;color:#16344d;white-space:nowrap;font-size:clamp(9px,2.75vw,14px);line-height:1.15}
+.forecast-grade-regions span{color:var(--grade-ink);font-size:clamp(8px,2.3vw,12px);font-weight:800;white-space:nowrap}
+@media(max-width:380px){.forecast-grade-regions li[data-rank="0"]{gap:2px}.forecast-grade-regions li[data-rank="0"] span{font-size:8px;letter-spacing:-.045em}}
+.area-criteria .criteria-panel:not([hidden]){margin-top:5px}
+.area-criteria .criteria-panel{border-top:1px solid #d7e1e9;background:#f2f7fb}
+#official-warning-details{padding:0;border:1px solid #ff3773;border-radius:7px;overflow:hidden;background:#fff7f9;color:#24202a}
+#official-warning-details summary{display:flex;align-items:center;gap:9px;padding:5.5px 11px;min-height:31px;background:linear-gradient(105deg,#740d2c,#500c1c 52%,#450c1b 91%,#690f2b);color:#fff;list-style:none;font-size:clamp(12px,3.35vw,15px);font-weight:800;line-height:1.35;word-break:keep-all}
+#official-warning-details.quiet{border-color:#168349}
+#official-warning-details.quiet>summary{background:#006b32}
+#official-warning-details summary::-webkit-details-marker{display:none}
+#official-warning-details .notice-count{font-size:calc(1em - 2pt)}
+#official-warning-details summary svg{flex:none;width:1.3em;height:1.3em}
+#official-warning-details summary::after{content:"";flex:none;width:7px;height:7px;border:solid white;border-width:2px 2px 0 0;transform:rotate(45deg);margin:0 2px 0 auto}
+#official-warning-details[open] summary::after{transform:rotate(135deg)}
+#official-warning-details .official-warning-heading,#official-warning-details .official-regions{padding:3px 8px 5px}
+.official-warning[open] .official-warning-heading{margin-top:4px}
+.official-warning-heading,.official-warning li{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:3px 8px}
+.official-warning h3,.official-warning p,.official-warning ul{margin:0}
+.official-warning h3{font-size:13px}.official-warning a,.official-warning small,.official-warning p{font-size:11px}
+.official-warning a{color:#075a9b}.official-warning ul{padding:3px 0 0;list-style:none}
+.official-warning li.red{color:#a4232a}.official-warning li.warn{color:#885300}
+
+.official-warning .official-regions{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:4px 8px}
+.official-warning .official-regions>li{display:block;padding:4px 5px;border-top:1px solid #a2b8cc}
+.official-warning .official-regions h4{margin:0 0 2px;font-size:12px}
+.official-warning .official-notices li{display:grid;gap:1px}
+.area-forecast{padding:6px 8px;background:#f5f9fd;color:#17334a;border-color:#a2b8cc}
+.area-disclosure{margin-top:5px}
+.decision-rules>#area-disclosure{margin:0 0 7px}
+.decision-rules>#area-disclosure>summary .guide-toggle{margin-inline-start:auto}
+.area-disclosure>summary{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px;cursor:pointer;list-style:none}
+.area-disclosure>summary::-webkit-details-marker{display:none}
+.area-disclosure>summary .report-note{margin:0}
+.area-disclosure>summary .guide-toggle::before{content:'▸ ';display:inline-block;margin-right:3px}
+.area-disclosure[open]>summary .guide-toggle::before{content:'▾ '}
+.area-disclosure[open]>.area-forecast{margin-top:5px}
+.area-forecast a{color:#075a9b}
+.near-forecast>summary{flex-wrap:nowrap;gap:2px 4px}
+.outlook-body>.near-forecast{margin-top:2px}
+.near-forecast>summary .guide-toggle{margin-inline-start:auto}
+.near-forecast>summary .report-note{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(8px,2vw,10px)}
+.near-forecast>summary:focus-visible{outline:2px solid #1674bb;outline-offset:1px}
+.near-wind-note svg{width:16px;height:16px;flex:none}
+.near-content{display:grid;gap:5px;margin-top:5px;padding:6px;border:1px solid #8ab0cd;border-radius:8px;background:#f4f9fd;color:#102d49}
+.near-regions{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;padding:2px;border:1px solid #a3bfd7;border-radius:6px;background:#e8f2fb}
+.near-regions button{min-width:0;margin:0;padding:4px 1px;border:1px solid transparent;border-radius:4px;background:transparent;color:#123756;font-size:clamp(10px,2.6vw,13px);white-space:nowrap}
+.near-regions button[aria-pressed="true"]{background:#073252;color:#fff}
+.near-regions button:focus-visible,.near-details summary:focus-visible{outline:2px solid #1674bb;outline-offset:1px}
+.near-meta,.near-wind-note,.near-empty{margin:0;color:#3c5871;font-size:10px;line-height:1.35}
+.near-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;list-style:none;margin:0;padding:0}
+.near-hour{display:grid;grid-template-rows:auto auto 1fr auto;justify-items:center;gap:4px;min-width:0;overflow:hidden;border:1px solid #a9c5dc;border-radius:6px;background:#fff;color:#12324e;text-align:center;font-size:clamp(9px,2.4vw,12px)}
+.near-hour time{width:100%;padding:3px 0;background:#eaf3fb;font-weight:850;white-space:nowrap}
+.near-hour time small{margin-right:2px;font-size:8px;font-weight:650}
+.near-hour b{align-self:center;line-height:1.2;word-break:keep-all;overflow-wrap:anywhere;padding:0 1px}
+.near-hour .near-weather-icon{display:flex;align-items:center;justify-content:center;min-height:25px;color:#607c95;font-weight:850;font-size:20px}
+.near-weather-icon svg{width:clamp(16px,4vw,27px);height:clamp(16px,4vw,27px)}
+.near-hour.is-wet{border-color:#77a9d8;background:#e0f1ff}
+.near-hour.is-wet time{background:#cde7fb}
+.near-hour.is-wet .near-weather-icon{color:#0968b6}
+.near-hour.is-missing{background:#f3f6f9;color:#526679}
+.near-hour>span:last-child{width:calc(100% - 6px);padding:3px 0 4px;border-top:1px solid #bfd2e4;font-weight:750;white-space:nowrap;font-variant-numeric:tabular-nums}
+.near-wind-note{display:flex;align-items:center;gap:4px}
+.near-details{font-size:10px;color:#234864}
+.near-details summary{cursor:pointer}
+.near-details table{width:100%;font-size:10px;margin-top:3px}
+.near-details td small{display:block}
+@media(max-width:480px){.near-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.area-grid-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;font-size:10px}
+.area-grid-layout table{width:100%;font-size:inherit}
+.area-grid-layout th,.area-grid-layout td{text-align:center;padding:2px 1px}
+.area-grid-layout .mark{font-size:9px}
+.area-grid-map{min-width:0;text-align:center}
+.area-map-frame{position:relative;width:var(--map-width);aspect-ratio:var(--map-ratio);margin:5px auto 2px}.area-map-frame svg{display:block;width:100%;height:100%}
+.area-grid-layout [aria-pressed="true"]{background:#073e67;color:#fff}
+.area-grid-intro{margin:0 0 5px;font-size:11px;color:#38546a}
+.area-grid-summary{margin:5px 0 2px;font-size:11px;font-weight:800;text-align:center}
+.area-grid-legend{display:flex;justify-content:center;flex-wrap:wrap;gap:3px 8px;padding:0;margin:3px 0;list-style:none;font-size:10px}
+.area-grid-legend li{display:flex;align-items:center;gap:3px}
+.area-grid-legend i{width:8px;height:8px;border-radius:2px}
+.area-map-border{stroke:#33546d;stroke-width:1.2;vector-effect:non-scaling-stroke;pointer-events:none}
+.area-map-tile{cursor:pointer;outline:none;--selected-stroke:#142c42}
+.area-map-tile[aria-pressed="true"],.area-map-tile:focus-visible{stroke:var(--selected-stroke);stroke-width:1;vector-effect:non-scaling-stroke}
+.area-place-label{position:absolute;transform:translate(-50%,-50%);pointer-events:none}
+.area-map-scroll{overflow:auto;margin:3px auto;max-width:100%}.area-map-heading{display:flex;justify-content:center;align-items:center;gap:8px}.area-label-line{stroke:#17334a;stroke-width:.7;vector-effect:non-scaling-stroke;pointer-events:none}
+.area-place-label{z-index:1;padding:1px 2px;border-radius:2px;background:#fffffff0;color:#122634;font-size:11px;font-weight:750;line-height:1.05;white-space:nowrap}
+.area-cell-detail{margin:4px 0;padding:3px 5px;background:#eaf1f7;font-size:11px}.area-cell-detail>span{display:block;margin-top:2px}
+@media(max-width:520px){.area-grid-layout{grid-template-columns:minmax(0,1fr)}}
+.overall-heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:3px 6px}
+.overall-heading>span{display:flex;align-items:center;gap:5px}
+.overall-heading svg{width:1em;height:1em;flex:none}
+.overall-box h3 .summary-basis{margin-inline-start:4px;font-size:calc(1em - 2pt);color:inherit;white-space:nowrap}
+.weather-comparison{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:5px 0;padding:5px 6px;background:#e9f1f8;border-radius:4px;color:#17334a;font-size:11px;line-height:1.25}
+.weather-comparison div{display:flex;flex-direction:column;gap:2px;min-width:0}.weather-comparison small{color:#4a6175}.weather-comparison a{color:#075a9b}
+ 
+.forecast-outlook,.official-links{background:#f5f9fd;color:#17334a;border-color:#a2b8cc}
+.forecast-outlook p{margin:4px 0;font-size:11px}
+.official-link-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.forecast-outlook{border:1px solid #92abc0;border-radius:8px;overflow:hidden;min-width:0}
+.forecast-outlook .outlook-heading{display:flex;align-items:center;gap:5px}#outlook-title small{font-size:.8em;color:#fff}
+.outlook-heading>span{display:flex;align-items:center;gap:5px}
+.outlook-heading svg{width:1em;height:1em;flex:none}
+.outlook-body{padding:3px 5px}
+.outlook-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));list-style:none;margin:0;padding:3px 4px;border:1px solid #b5ccdf;border-radius:7px;background:linear-gradient(#eff8ff,#e4f3ff)}
+.outlook-period{--period-color:#52697f;display:grid;grid-template-rows:auto 4px 1fr;justify-items:center;align-items:start;gap:2px;min-width:0;padding:3px 0;text-align:center}
+.outlook-period+.outlook-period{border-inline-start:1px dotted #90b7d7}
+.outlook-period[data-state="clear"]{--period-color:#1c6545}
+.outlook-period[data-state="precip"]{--period-color:#0868b2}
+.outlook-period[data-state="risk"]{--period-color:#a4232a}
+.outlook-period>time{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:0 4px;max-width:100%;font-size:clamp(10px,2.85vw,16px);font-weight:850;line-height:1.2;white-space:nowrap;font-variant-numeric:tabular-nums}
+.outlook-period time small{display:block;color:#3c5a75;font-size:clamp(8px,2.1vw,10px);line-height:1.2}
+.outlook-tick{position:relative;align-self:center;width:100%;height:2px;background:#3a8acb}
+.outlook-tick::after{content:'';position:absolute;left:50%;top:50%;width:2px;height:6px;border-radius:2px;background:#2377b7;transform:translate(-50%,-50%)}
+.outlook-period:first-child .outlook-tick{width:calc(100% - 4px);justify-self:end}
+.outlook-period:last-child .outlook-tick{width:calc(100% - 4px);justify-self:start}
+.outlook-brief{display:grid;justify-items:center;gap:2px;min-width:0;width:100%;padding-inline:2px}
+.outlook-symbol{display:flex;align-items:center;justify-content:center;gap:1px;flex:none;color:var(--period-color);font-size:13px;line-height:1;font-weight:850}
+.outlook-symbol svg{width:clamp(12px,3.5vw,20px);height:clamp(12px,3.5vw,20px)}
+.outlook-conditions{min-width:0;color:#163650;font-size:clamp(8px,2.3vw,12px);font-weight:750;line-height:1.2;word-break:keep-all;overflow-wrap:anywhere}
+.outlook-conditions span,.outlook-conditions small{display:block}
+.outlook-condition-list{display:grid;gap:2px;width:fit-content;max-width:100%;margin:0 auto;padding:0;list-style:none;text-align:start}
+.outlook-condition-list li{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:4px}
+.outlook-condition-list .outlook-symbol{display:flex}
+.outlook-conditions small{color:#52697f;font-weight:650}
+.panel.official-links{padding:0;border-color:#195577;border-radius:9px;overflow:hidden;background:#f6fafd}
+.official-links .official-links-heading{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:3px 8px;background:linear-gradient(110deg,#064f72,#052a46);color:#fff}
+.official-links-title{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.official-links-title svg{width:1em;height:1em;flex:none}
+.official-links-heading small{color:#e9f4fb;font-size:10px;font-weight:650}
+.official-link-grid{gap:4px;padding:4px}
+.official-link-grid a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:76px;padding:4px 2px;text-align:center;border:1px solid #8ab0cc;border-radius:6px;background:linear-gradient(160deg,#fff,#eff6fc);color:#0a3455;text-decoration:none}
+.official-link-grid a:hover{background:#dff0fc;border-color:#33759e}
+.official-link-grid a:focus-visible{outline:2px solid #075a9b;outline-offset:-2px}
+.official-link-grid a>svg{width:29px;height:29px;color:#075c9b}
+.official-link-grid b{font-size:clamp(10px,2.85vw,14px);line-height:1.2;word-break:keep-all}
+.official-link-grid small{font-size:clamp(8px,2.15vw,11px);font-weight:650;line-height:1.28;color:#214c6b;word-break:keep-all}
+@media(max-width:319px){.official-link-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+body.onepage #app>:is(.official-warning,.overall-box,.report-panel,.forecast-outlook,.official-links){margin-block:0}
+ 
+body.onepage .observation-panel>.report-body{padding-block:2px}
+.observation-panel .observation-received{margin-inline-start:auto;text-align:right;white-space:nowrap;color:#e5f2fb;font-size:clamp(8px,2.25vw,11px);font-weight:650}
+.observation-panel .observation-region-count{font-size:calc(1em - 2pt)}
+body.onepage .observation-panel .current-observations{width:100%;flex:1;table-layout:fixed}
+.current-observations .obs-region-col{width:17%}
+.current-observations .obs-temp-col{width:20%}
+.current-observations .obs-status-col{width:24%}
+body.onepage .observation-panel .report-map{flex:0 0 auto;height:clamp(103px,23vw,155px)}
+body.onepage .observation-panel .current-observations :is(th,td){width:auto;text-align:center;padding:1px;font-size:clamp(9px,2.55vw,14px);white-space:nowrap;font-variant-numeric:tabular-nums}
+body.onepage .observation-panel .current-observations th{color:#122d45;background:transparent;border-bottom:1px solid #c7d4e0}
+body.onepage .observation-panel .obs-status{font-size:clamp(8px,2.1vw,11px);padding-inline:2px;border:0}
+.observation-panel .obs-status[aria-expanded="true"]{outline:1px solid currentColor}
+.observation-panel .region-hazards{gap:clamp(1px,.55vw,4px);vertical-align:middle}
+.observation-panel .region-hazard{width:clamp(12px,3.6vw,23px);height:clamp(14px,3.55vw,19px);padding:0}
+.observation-panel .region-hazard svg{width:75%;height:75%}
+.observation-panel .region-hazard[aria-expanded="true"]{box-shadow:inset 0 0 0 1px currentColor;background:#edf6ff}
+.observation-panel .observation-detail{padding:2px 5px;overflow-wrap:anywhere}
+.area-table-scroll{overflow-x:auto}
+.area-table-scroll .region-grade-row{justify-content:center}
+.forecast-legend-heading{margin-top:3px}
+body.onepage .observation-panel .report-map{background:radial-gradient(ellipse at 45% 42%,#103148,#031928 60%,#00101d);border:1px solid #36617b}
+.current-observations .site-name{display:block;width:100%;border:none;background:transparent;padding:0;font:inherit;color:inherit;letter-spacing:inherit}
+.observation-panel .report-map g.cam-pressed rect,.observation-panel .report-map g.cam-pressed circle{stroke:#fff;stroke-width:5;filter:brightness(1.22)}
+body.onepage .observation-panel:has(.obs-status[aria-expanded="true"]) .observation-detail:not([hidden]){white-space:pre-line;line-height:1.32;font-size:clamp(10px,2.65vw,12px);word-break:keep-all}
+body.onepage #app>.observation-panel:has(.obs-status[aria-expanded="true"]){max-height:none!important}
+</style><link rel="stylesheet" href="./assets/mobile.css"><style>body.onepage .overall-box .separated-analysis{margin:5px 0 3px;padding:6px 9px}body.onepage .forecast-grade-regions li b{white-space:nowrap}body.onepage .overall-box .analysis-more{margin:3px 0 0}body.onepage .overall-box .analysis-more>summary{padding:2px 10px;min-height:24px}body.onepage .overall-box .overall-heading,body.onepage #app #hourly-fold>summary.outlook-heading,body.onepage #links-fold .official-links-heading{height:34px;min-height:34px;max-height:34px;padding:0 10px;box-sizing:border-box;display:flex;align-items:center;flex-wrap:nowrap;line-height:1;font-size:clamp(12px,3.2vw,14px);font-weight:800}body.onepage #app #hourly-fold>summary.outlook-heading .fold-grade{padding:2px 6px;line-height:1.1;margin-left:auto}body.onepage #app #hourly-fold>summary.outlook-heading svg,body.onepage .overall-box .overall-heading svg,body.onepage #links-fold .official-links-heading svg{width:15px;height:15px;flex:none}body.onepage #links-fold{padding:0;margin-top:4px;overflow:hidden}body.onepage #links-fold .official-links-heading{display:flex;align-items:center;margin:0;border:0;border-radius:0;background:linear-gradient(110deg,#064f72,#052a46);color:#fff;font-size:clamp(12px,3.2vw,14px);font-weight:800}body.onepage #links-fold .official-links-heading::after{content:none}body.onepage #links-fold .official-links-title{display:inline-flex;align-items:center;gap:5px}body.onepage #links-fold .official-links-title svg{width:15px;height:15px;color:#fff}body.onepage #links-fold .official-link-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;padding:5px 6px}body.onepage #links-fold .official-link-grid a{display:flex;align-items:center;justify-content:center;gap:2px;padding:8px 2px;min-height:31px;border-radius:7px}body.onepage #links-fold .official-link-grid a b{font-size:clamp(9.5px,2.5vw,11px);line-height:1.15;white-space:nowrap}body.onepage #links-fold .official-link-grid a small{display:none}body.onepage #links-fold .official-link-grid a svg{width:12px;height:12px;flex:none}body.onepage .overall-box .forecast-grade-summary,body.onepage #app:not(:has(details[open])) .forecast-grade-summary{padding-block:5px}body.onepage .overall-box .forecast-grade-reason small.metric-badge,body.onepage .overall-box .forecast-grade-reason .analysis-line{color:#1b2c3b;font-size:clamp(11px,3vw,14px);line-height:1.3;font-weight:inherit;letter-spacing:normal;white-space:normal;word-break:keep-all}
+body.onepage .observation-panel .current-observations tr[data-official] .obs-status{display:block;margin:auto;width:auto;max-width:100%;font-size:clamp(8px,2.1vw,11px);letter-spacing:normal;--lens:clamp(7px,2.1vw,10px);padding:1px calc(var(--lens) + 5px) 1px 3px;line-height:1.08}
+body.onepage .observation-panel .observation-detail.weather-card:not([hidden]){
+ display:block;box-sizing:border-box;background:#fff;border:1px solid #e3e6e8;border-radius:12px;padding:10px 11px;margin:5px 1px 3px;text-align:left;white-space:normal!important;line-height:1.4!important;color:#1c2125;font-size:clamp(12px,3.25vw,15px)!important;font-weight:500;letter-spacing:-.025em}
+.weather-card .wc-top{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #e4e6e8;padding-bottom:8px;margin-bottom:9px;font-size:1.08em}
+.weather-card .wc-top span{font-size:.9em;font-weight:700;border-radius:30px;padding:2px 8px;white-space:nowrap}
+.weather-card .wc-grid{display:grid;grid-template-columns:1fr 1.17fr .85fr 1fr;gap:3px;color:#686c71;white-space:nowrap;font-size:.94em}
+.weather-card .wc-grid strong{display:block;color:#1c2125;margin-top:2px;font-size:1.13em}
+.weather-card .wc-result{display:block;margin:8px 0 6px;font-weight:700}
+.weather-card .wc-meta,.weather-card .wc-source{display:block;color:#61666b;font-size:.95em}
+.weather-card .wc-source{font-size:.87em;margin-top:3px}
+</style><style>.forecast-grade-regions li[data-sheet]{position:relative;cursor:pointer;touch-action:manipulation}
+.forecast-grade-regions li[data-sheet]:active{filter:brightness(.91);transform:scale(.97)}
+.forecast-grade-regions b[role=button]:focus-visible{outline:2px solid #006397}
+html:has(#region-sheet[open]){overflow:hidden}
+#region-sheet{position:fixed;inset:auto 0 0;margin:0 auto;padding:0;border:none;border-radius:19px 19px 0 0;width:min(100%,620px);max-width:100%;max-height:88dvh;background:#f0f5f9;color:#162f46;font:500 13px/1.5 sans-serif;letter-spacing:-.025em;overflow:hidden;box-shadow:0 -6px 32px #00173130}
+#region-sheet[open]{display:flex;flex-direction:column;animation:riseRegion .23s ease-out}
+#region-sheet::backdrop{background:#001a3090}
+@keyframes riseRegion{from{transform:translateY(100%)}to{transform:none}}
+@media(prefers-reduced-motion:reduce){#region-sheet[open]{animation:none}}
+#region-sheet .rs-head{background:#093754;color:white;padding:9px 14px 10px;touch-action:none}
+.rs-head:before{content:"";display:block;margin:auto auto 5px;width:38px;height:4px;border-radius:4px;background:#95b2c5}
+.rs-title{display:flex;align-items:center;gap:9px}
+.rs-title strong{font-size:18px}
+.rs-title span{background:white;border-radius:12px;font-size:12px;padding:2px 9px;font-weight:800}
+#region-sheet .rs-close{margin-left:auto;width:40px;height:36px;border:0;background:transparent;color:white;font:26px/1 sans-serif;padding:0}
+#region-sheet .rs-scroll{overflow:auto;overscroll-behavior:contain;padding:12px 12px calc(16px + env(safe-area-inset-bottom))}
+#region-sheet .rs-block{background:white;padding:12px;border:1px solid #d9e4eb;border-radius:12px;margin-bottom:10px;overflow-wrap:anywhere}
+#region-sheet .rs-label{font-size:14px;color:#103f60;font-weight:800;margin-bottom:6px}
+#region-sheet .report-note,#region-sheet .rs-info{margin:5px 0 0;color:#49657a;font-size:12px;line-height:1.55;white-space:normal}
+.rs-days{display:grid;grid-template-columns:repeat(3,1fr);text-align:center}
+.rs-days>div+div{border-left:1px solid #dae5ed}
+.rs-days strong,.rs-days small{display:block}
+.rs-days small{font-size:11px;color:#49657a}
+.rs-days strong{font-size:15px;margin:5px 0}
+#region-sheet .rs-hours{overflow:auto;max-height:242px}
+#region-sheet table{border-collapse:separate;border-spacing:0;width:100%;font-size:12px;table-layout:auto}
+#region-sheet :is(th,td){padding:7px 2px;text-align:center;border:0;border-bottom:1px solid #e8eef3;white-space:nowrap;line-height:1.4;background:white;color:#18364c}
+#region-sheet th{position:sticky;top:0;background:#e9f2f8;color:#285570;font-size:11px}
+#region-sheet .rs-risk{display:block;text-align:left;background:#fff7e8;color:#703907;width:100%;padding:7px;margin:5px 0;border:0;border-radius:6px;font:inherit}
+#region-sheet .area-cell-detail{margin:6px 0 2px;padding:8px 10px;border-radius:8px;background:#f4f8fb;border:1px solid #d2dde8;border-left:4px solid #174c71;font-size:12px;line-height:1.45;color:#1b2c3b;white-space:normal;display:grid;gap:3px}
+#region-sheet .area-cell-detail[data-rank="3"]{background:#fff3f4;border-color:#efc2c7;border-left-color:#c9242c}
+#region-sheet .area-cell-detail[data-rank="2"]{background:#fff6eb;border-color:#f0cfa6;border-left-color:#ff851b}
+#region-sheet .area-cell-detail[data-rank="1.5"]{background:#fffbe6;border-color:#e9d88b;border-left-color:#e5bd00}
+#region-sheet .area-cell-detail[data-rank="1"]{background:#effaf3;border-color:#b7dfc4;border-left-color:#168349}
+#region-sheet .area-cell-detail>b{font-size:13px;color:#0f2840;padding-bottom:2px;border-bottom:1px dashed #00000018}
+#region-sheet .area-cell-detail .acd-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:3px;border-bottom:1px dashed #00000018}
+#region-sheet .area-cell-detail .acd-head>b{font-size:13px;color:#0f2840;min-width:0}
+#region-sheet .rs-cctv-btn{flex:none;border:0;border-radius:5px;padding:3px 8px;background:#174c71;color:#fff;font-size:11px;font-weight:800;line-height:1.25;white-space:nowrap;cursor:pointer}
+#region-sheet .rs-cctv-btn:active{filter:brightness(.9)}
+</style><style>
+body.onepage #app>.dash-fold>summary:is(#outlook-title,#near-title){flex-wrap:nowrap}
+body.onepage #app>.dash-fold>summary>.scope-time{margin-left:auto;white-space:nowrap;font-size:clamp(10px,2.65vw,12px);font-weight:500;color:#d5eaf7}
+body.onepage #app>.dash-fold>summary:is(#outlook-title,#near-title)::after{margin-left:4px}
+</style></head><body class="onepage"><main><header><small>기상청 공식 자료 · 관심지역 대표격자</small><div class="heading-row"><h1>스마트 기상위험 관제체계<span class="heading-en" lang="en">(Smart Weather Risk Monitoring System)</span></h1></div><div id="updated" class="muted"></div></header><script>
+(() => {
+  const title = document.querySelector('.heading-row h1');
+  const english = title.querySelector('.heading-en');
+  function fitTitle() {
+    if (!title.clientWidth) return;
+    english.style.removeProperty('font-size');
+    let scale = 1;
+    const available = Math.min(title.clientWidth, document.documentElement.clientWidth - title.getBoundingClientRect().left) - 10;
+    for (let i = 0; i < 3; i++) {
+      const width = english.getBoundingClientRect().width;
+      if (width <= available) break;
+      scale *= available / width;
+      english.style.fontSize = 'calc(' + scale + 'em - ' + (3 * scale) + 'pt)';
+    }
+  }
+  fitTitle();
+  new ResizeObserver(fitTitle).observe(title);
+  document.fonts.ready.then(fitTitle);
+})();
+</script><div id="banner"></div><div id="app">자료 확인 중</div><footer><p class="muted">종합 위험등급은 시군 전체 예보 비교 결과입니다. 공식 특보는 해당 발효 구역을 기준으로 표시합니다.</p></footer></main><script>
+let state={},areaSelected='HONGCHEON',areaCell=null;const $=x=>document.getElementById(x),E=x=>String(x??'미확보').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),val=(x,u='')=>x==null?'미확보':E(x)+u,tm=x=>x?E(x.replace('T',' ').slice(5,16)):'미확보';const status=(r,v)=>!r.forecast_time?'미수집':r.forecast_stale?'과거자료':!v?'판단 불가':v.configured===false?'미설정':v.level===2?'충족 예보':v.level===1?'가능성':v.missing?'판단 불가':'기준 미충족';const color=(r,v)=>r.forecast_stale||!v||v.configured===false?'unknown':v.level===2?'red':v.level===1?'warn':v.missing?'unknown':'good';
+function legend(){return '<div class="legend"><span class="red">● 기준 충족 예보</span><span class="warn">● 충족 가능성</span><span class="good">● 기준 미충족</span><span class="unknown">● 판단 불가 / 과거자료</span></div><small>적색·황색은 자체 정량기준과 비교한 예보 결과입니다. *는 자료 제한 동시 존재.</small>'}
+
+const MAP_POINTS=[{"id": "ICHEON", "name": "이천", "x": 201.65, "y": 139.82, "lx": 8, "ly": 145}, {"id": "GAPYEONG", "name": "가평", "x": 205.7, "y": 98.87, "lx": 294, "ly": 12}, {"id": "YANGJU", "name": "양주", "x": 178.32, "y": 102.3, "lx": 8, "ly": 36}, {"id": "HONGCHEON", "name": "홍천", "x": 228.06, "y": 108.81, "lx": 294, "ly": 74}, {"id": "YANGPYEONG", "name": "양평", "x": 204.4, "y": 124.02, "lx": 294, "ly": 136}];
+function regionMap(rs){const pal={red:'#ff9d94',warn:'#ffd27f',good:'#88d7b3',unknown:'#a7bacd'};return `<div class="panel"><h3>관심지역 지도</h3><svg viewBox="0 0 410 265" role="img" aria-label="대한민국 관심지역 지도"><path d="M314.57,442.20 L314.59,440.82 L315.18,442.29 L317.12,442.76 L317.42,441.58 L315.97,441.00 L315.84,439.61 L316.95,438.41 L318.53,439.40 L318.33,438.47 L319.19,438.63 L317.67,437.77 L317.37,436.16 L318.58,434.59 L319.78,434.68 L319.29,430.42 L322.90,429.84 L323.74,427.93 L324.28,429.90 L324.43,427.99 L325.97,427.96 L324.23,427.56 L324.06,426.48 L326.29,425.83 L326.22,428.76 L327.20,429.68 L325.73,430.43 L325.61,431.69 L323.91,431.78 L324.84,433.26 L323.12,434.00 L323.69,434.89 L322.19,434.93 L323.32,436.28 L321.01,440.23 L316.81,443.41 L313.58,442.76 L314.57,442.20 Z M134.94,421.39 L140.10,420.40 L145.71,417.57 L147.52,418.25 L153.87,416.39 L154.50,415.10 L156.08,415.91 L161.49,414.24 L164.68,414.61 L166.95,417.26 L169.89,417.63 L170.61,422.66 L171.46,421.21 L172.33,422.41 L171.00,422.78 L171.74,424.51 L170.51,424.14 L169.87,427.28 L167.85,428.70 L165.81,433.23 L162.37,433.41 L160.21,435.57 L155.34,435.94 L152.09,438.59 L147.23,438.29 L144.13,439.34 L143.10,438.23 L138.33,439.03 L135.72,438.29 L134.03,439.67 L133.85,441.62 L132.48,441.80 L126.01,434.68 L126.26,430.86 L134.94,421.39 Z M333.42,398.58 L332.37,398.67 L331.87,396.88 L332.76,396.94 L331.87,396.20 L333.32,397.09 L334.09,396.45 L333.10,394.04 L334.94,392.22 L339.02,393.58 L338.61,396.20 L337.33,396.32 L340.67,397.80 L338.26,398.73 L340.63,399.72 L340.06,401.29 L336.91,401.47 L335.78,404.06 L333.30,402.24 L334.04,401.20 L333.08,400.05 L331.95,401.60 L331.38,399.16 L333.79,399.96 L333.42,398.58 Z M306.95,358.09 L306.68,360.65 L308.65,359.29 L308.99,360.65 L309.23,357.87 L311.81,359.45 L311.49,361.64 L311.64,360.77 L312.26,361.67 L312.19,360.09 L314.05,360.16 L314.33,361.73 L312.26,362.84 L312.80,365.49 L310.98,366.17 L311.77,366.66 L310.39,368.21 L311.08,370.24 L310.26,370.02 L310.54,371.59 L309.70,371.47 L310.22,372.74 L308.65,372.79 L309.01,373.75 L307.81,374.71 L307.21,373.78 L306.19,376.00 L306.23,373.91 L305.20,374.46 L304.51,373.41 L303.31,374.43 L305.52,357.72 L306.95,358.09 Z M124.04,349.52 L123.87,347.64 L125.89,346.41 L126.19,347.58 L127.24,346.99 L126.65,345.45 L127.71,344.06 L127.39,345.39 L128.00,346.22 L128.57,345.51 L128.32,348.04 L130.63,346.37 L129.72,346.83 L128.18,344.34 L129.65,343.85 L128.96,343.17 L129.82,342.09 L130.17,344.19 L132.13,343.63 L132.36,341.13 L133.34,340.70 L130.66,340.36 L130.86,338.63 L134.40,339.93 L135.23,343.32 L136.66,341.41 L138.99,344.77 L139.19,346.56 L137.67,346.56 L138.06,349.46 L136.76,351.40 L136.14,351.00 L136.36,352.57 L135.50,352.42 L135.38,350.66 L135.13,352.51 L134.35,351.52 L133.95,352.88 L131.96,353.10 L132.28,354.17 L128.60,354.67 L129.18,355.47 L127.17,356.33 L125.55,355.04 L124.15,355.50 L125.57,353.34 L124.05,352.36 L124.36,351.09 L123.36,351.86 L123.48,354.17 L121.74,351.18 L123.09,348.93 L124.04,349.52 Z M308.35,355.96 L309.90,354.58 L309.16,351.24 L310.44,351.36 L309.55,349.52 L310.42,349.18 L310.90,350.17 L312.06,347.91 L310.22,348.99 L309.65,347.61 L312.33,342.40 L313.88,342.79 L311.54,340.11 L310.44,340.95 L312.41,334.10 L313.24,334.04 L313.12,335.18 L314.35,333.95 L316.85,334.81 L316.14,334.04 L317.64,331.91 L319.14,332.38 L318.01,331.70 L318.08,330.49 L319.06,330.99 L320.44,329.94 L320.54,330.92 L320.89,329.81 L322.09,330.71 L321.53,332.34 L322.68,331.57 L322.83,332.99 L321.25,333.67 L322.58,334.53 L321.72,336.72 L320.88,336.97 L319.90,335.49 L320.42,336.94 L319.19,336.51 L321.94,337.92 L321.50,341.13 L320.54,341.16 L320.12,343.60 L315.40,348.59 L316.29,350.69 L315.38,349.80 L315.94,351.68 L314.37,353.46 L317.08,351.74 L316.73,353.90 L315.67,353.43 L315.50,354.82 L316.73,355.62 L315.16,356.61 L316.83,357.41 L315.11,357.22 L315.99,359.07 L314.99,358.55 L314.30,360.28 L314.44,359.41 L312.43,359.66 L312.13,358.18 L310.68,358.28 L311.25,357.19 L312.18,358.06 L312.82,357.32 L313.02,358.86 L314.25,358.55 L313.68,357.91 L314.47,356.79 L313.53,356.48 L314.44,354.42 L313.31,355.34 L313.41,354.11 L312.97,355.28 L312.43,354.79 L312.95,355.68 L311.84,357.26 L311.22,356.61 L312.04,353.68 L310.95,354.48 L310.44,353.28 L310.83,354.63 L309.94,355.31 L311.32,355.75 L310.56,357.20 L310.07,356.02 L310.26,356.83 L307.00,355.44 L307.00,355.31 L307.95,354.85 L308.35,355.96 Z M179.83,67.25 L221.52,63.66 L246.64,58.79 L255.13,40.89 L306.06,128.20 L320.67,176.17 L321.13,261.42 L298.89,302.10 L245.47,316.31 L198.30,347.00 L145.16,353.34 L138.56,313.04 L149.49,257.54 L123.43,180.51 L167.25,168.05 L126.81,104.72 L130.50,98.01 L156.84,100.65 L179.83,67.25 Z" fill="#29455a" stroke="#7893a8" stroke-width="1.1"/>${MAP_POINTS.map(p=>{const r=rs.find(x=>x.id===p.id);const vv=r?.risk||[];const c=!r||r.forecast_stale||!r.forecast_time?'unknown':vv.some(v=>v.level===2)?'red':vv.some(v=>v.level===1)?'warn':vv.length<4||vv.some(v=>v.missing||v.configured===false)?'unknown':'good';const limited=!r||r.forecast_stale||vv.length<4||vv.some(v=>v.missing||v.configured===false);const st=!r?.forecast_time?'미수집':r.forecast_stale?'과거자료':c==='red'?'충족 예보':c==='warn'?'가능성':c==='unknown'?'판단 제한':'기준 미충족';const temp=r?.current?.T1H==null?'기온 미확보':r.current.T1H+'℃'+(r.obs_stale?' (과거)':'');let side=p.lx<100?p.lx+108:p.lx;return `<g data-id="${p.id}" style="cursor:pointer"><path d="M${p.x},${p.y} L${side},${p.ly+25}" fill="none" stroke="${pal[c]}" stroke-width="1.4"/><circle cx="${p.x}" cy="${p.y}" r="4.5" fill="${pal[c]}" stroke="#0d1725" stroke-width="1.3"/><rect x="${p.lx}" y="${p.ly}" width="108" height="49" rx="6" fill="#162538" stroke="${pal[c]}"/><text x="${p.lx+8}" y="${p.ly+15}" fill="#f0f5fb" font-size="12" font-weight="bold">${p.name} · ${st}${limited&&c!=='unknown'?'*':''}</text><text x="${p.lx+8}" y="${p.ly+34}" fill="#a7bacd" font-size="11">${E(temp)}</text></g>`}).join('')}</svg>${legend()}<p class="muted">선은 지점과 정보카드를 연결합니다. 행정구역 전체의 위험판정이 아닙니다. 지도: Natural Earth / GSHHG 간략 경계. 지역을 누르면 상세 자료로 이동합니다.</p></div>`}
+
+MAP_POINTS.push({id:'YEOJU',name:'여주',x:222.8,y:142.2,lx:294,ly:190});
+MAP_POINTS.push(
+ {id:'NAMYANGJU',name:'남양주',x:187.5,y:114.9,lx:8,ly:66},
+ {id:'SEONGNAM',name:'성남',x:182.3,y:128.5,lx:8,ly:126},
+ {id:'YONGIN',name:'용인',x:187.2,y:144.1,lx:8,ly:175},
+ {id:'SEJONG',name:'세종',x:193.5,y:197.6,lx:8,ly:206},
+ {id:'GYEONGSAN',name:'경산',x:274.5,y:248.8,lx:294,ly:216},
+ {id:'POCHEON',name:'포천',x:188.1,y:93.2,lx:8,ly:14},
+ {id:'GURI',name:'구리',x:178.8,y:119.2,lx:8,ly:96});
+const catalog=MAP_POINTS.slice();
+const LIVE_MONITOR_POINTS=MAP_POINTS;
+function syncPoints(){
+ const selected=state.mobile?.region_list;
+ if(selected?.length){
+  const list=selected.map(s=>catalog.find(p=>p.id===s.id)||{...s,x:null,y:null});
+  MAP_POINTS.splice(0,MAP_POINTS.length,...list);
+ }else MAP_POINTS.splice(0,MAP_POINTS.length,...catalog);
+ if(!MAP_POINTS.some(p=>p.id===areaSelected)){areaSelected=MAP_POINTS[0]?.id;areaCell=null;}
+}
+
+function snowThresholdLabel(threshold){
+ const levels=['','24시간 신적설 5cm 이상','경보 기준 도달'];
+ const met=levels[threshold?.met];
+ const possible=levels[threshold?.possible];
+ if(!met&&!possible)return '';
+ return `대설 예보 · ${met?(possible?`${met} (${possible} 가능)`:met):`${possible} 가능`}`;
+}
+
+function snowForecastArea(area){
+ if(area.id!=='HONGCHEON')return area.name;
+ const signals=(area.cells||[]).filter(cell=>cell.snow_threshold?.met||cell.snow_threshold?.possible);
+ const inMountain=cell=>areaPlaceNames.HONGCHEON[`${cell.x},${cell.y}`]?.includes('내면');
+ if(!signals.some(inMountain))return area.name;
+ return signals.every(inMountain)?'홍천산지(내면)':'홍천(산지 포함)';
+}
+
+function gridScope(a,grids){
+ const names=[...new Set(grids.flatMap(([x,y])=>areaPlaceNames[a.id]?.[x+','+y]||[]))];
+ const local=grids.length<a.total?(names.length?' '+names.slice(0,2).join('·')+(names.length>2?' 등':''):'')+' 일부':'';
+ return a.name+local;
+}
+function analysisLines(a){
+ const lines=[];
+ for(const [key,s] of Object.entries(a.hazards||{})){
+  const label=key==='기온'?'한파':key;
+  const level=s.intensity_rank||0;
+  const officialRank=s.official_rank||0;
+  if(level>1){
+   const cells=a.cells.filter(c=>c.causes.includes(label)&&c.intensity_rank===level);
+   const scope=s.signal_grids?.length?gridScope(a,s.signal_grids):a.name;
+   const metric=(a.risk_windows||[]).find(w=>w.name===label&&w.level+1===level);
+   const low=Object.values(a.cold_mornings||{}).map(x=>x.low).filter(Number.isFinite);
+   const value=key==='기온'&&low.length?'아침 최저 '+Math.min(...low)+'℃':metric?.value||cells[0]?.details?.find(d=>d.name===label)?.value||'';
+   const threshold=officialRank>=2?'':(level>=2?' * '+(level===3?'경보':'주의보')+' 수치 도달예상':'');
+   lines.push(officialRank>=2?(scope+' '+label+' 지속 전망'+(value?' ('+value+' 예상)':'')):(scope+' '+label+' 가능성'+(value?(key==='기온'?' ('+value+')':' · '+value):'')+threshold));
+  }
+  if(s.near_rank>=2)lines.push(a.name+' 초단기 '+label+' * '+(s.near_rank===3?'경보':'주의보')+' 수치 도달예상');
+ }
+ return lines;
+}
+function analysisItemHtml(line){
+ const level=line.includes('경보 수치')?'danger':line.includes('주의보 수치')?'watch':'interest';
+ return '<li data-level="'+level+'">'+E(line)+'</li>';
+}
+function analysisBadgeHtml(line){
+ const m=line.match(/^(.+?)\s+(?:초단기\s+)?(대설|한파|강풍|호우)\s+(가능성|지속 전망|·)(.*)$/);
+ if(!m)return '<li class="adv-item"><span>'+E(line)+'</span></li>';
+ const [,rawScope,kind,mode,rest]=m;
+ const lvl=/경보 수치 도달\s*예상/.test(line)?'danger':/주의보 수치 도달\s*예상/.test(line)?'watch':'';
+ const lvlText=lvl==='danger'?'경보 수준':lvl==='watch'?'주의보 수준':'';
+ const sp=rawScope.match(/^(\S+)\s+(.+?)\s+일부$/);
+ const scopeHtml=sp?`<b>${E(sp[1])}</b><span class="paren-sm">(${E(sp[2])})</span>`:`<b>${E(rawScope)}</b>`;
+ let detail=rest.replace(/\s*[·*]\s*(경보|주의보)\s*수치 도달\s*예상$/,'').replace(/^\s*·\s*/,'').replace(/^24시간\s+/,'').replace(/^\s*\(([^)]+)\)\s*$/,'$1').replace(/^아침\s+/,'').trim();
+ if(mode==='지속 전망')detail=(detail?detail+' ':'')+'지속 전망';
+ const detailHtml=detail?' · '+E(detail):'';
+ const lvlHtml=lvlText?` <span class="adv-lvl" data-lvl="${lvl}">(${lvlText})</span>`:'';
+ return `<li class="adv-item"><b class="adv-tag" data-kind="${kind}" data-lvl="${lvl||'interest'}">${kind}</b><span>${scopeHtml}${detailHtml}${lvlHtml}</span></li>`;
+}
+function advancePanel(areas){
+ const dayNames=['일','월','화','수','목','금','토'];
+ const shortScope=(a,grids)=>{
+  if(!grids||grids.length>=a.total)return E(a.name);
+  const names=[...new Set(grids.flatMap(([x,y])=>areaPlaceNames[a.id]?.[x+','+y]||[]))];
+  const sub=names.length?names[0]+(names.length>1?' 등':''):'일부';
+  return E(a.name)+'<span class="paren-sm">('+E(sub)+')</span>';
+ };
+ const fmtItem=(a,v)=>{
+  const pName=g=>{const ns=g?(areaPlaceNames[a.id]?.[g[0]+','+g[1]]||[]):[];return ns.length?ns[0]:'';};
+  let val=v.value||'';
+  if(v.kind==='한파'&&v.low_min!=null&&v.low_max!=null){
+   const range=v.low_min<v.low_max?`${v.low_max}~${v.low_min}℃`:`${v.low_min}℃`;
+   const pl=pName(v.low_grid);
+   val=`최저 ${range}`+(pl?`<span class="paren-sm">(${E(pl)})</span>`:'');
+  }else if(v.kind==='강풍'){
+   const tm=(val.match(/\((\d{2}\/\d{2}\s+)?(\d{2}):\d{2}\)/)||[])[2]||'';
+   const pl=pName(v.peak_grid);
+   const rng=v.peak_min!=null&&v.peak_max!=null?(v.peak_min<v.peak_max?`${v.peak_min}~${v.peak_max}`:`${v.peak_max}`):((val.match(/^\d+(?:\.\d+)?/)||[''])[0]);
+   const note=[tm?tm+'시':'',pl].filter(Boolean).join(', ');
+   val=rng?`최대 ${E(rng)} m/s`+(note?`<span class="paren-sm">(${E(note)})</span>`:''):E(val);
+  }else if(v.kind==='대설'){
+   const pl=pName(v.peak_grid);
+   const sub=pl&&!(v.grids?.length<a.total&&(areaPlaceNames[a.id]?.[v.peak_grid[0]+','+v.peak_grid[1]]||[]).includes(pl))?`<span class="paren-sm">(${E(pl)})</span>`:'';
+   val=`최대 ${E(val.replace(/^24시간\s+/,''))}`+sub;
+  }else if(v.kind==='호우'){
+   const pl=pName(v.peak_grid);
+   val=E(val)+(pl?`<span class="paren-sm">(${E(pl)})</span>`:'');
+  }else{
+   val=E(val);
+  }
+  return {date:v.date,kind:v.kind,region:a.name,html:`<li class="adv-item"><b class="adv-tag" data-kind="${E(v.kind)}">${E(v.kind)}</b><span><b>${shortScope(a,v.grids)}</b> · ${val}</span></li>`};
+ };
+ const items=areas.flatMap(a=>(a.advance||[]).map(v=>fmtItem(a,v))).sort((a,b)=>a.date.localeCompare(b.date)||a.kind.localeCompare(b.kind,'ko')||a.region.localeCompare(b.region,'ko'));
+ if(!items.length)return '';
+ const byDate=new Map();
+ for(const it of items){
+  if(!byDate.has(it.date))byDate.set(it.date,[]);
+  byDate.get(it.date).push(it.html);
+ }
+ const body=[...byDate.entries()].map(([d,rows])=>{
+  const dt=new Date(d+'T00:00:00+09:00');
+  const wk=Number.isFinite(dt.getTime())?dayNames[new Date(dt.getTime()+32400000).getUTCDay()]:'';
+  const label=d.slice(5).replace('-','/')+(wk?`<span class="paren-sm">(${wk})</span>`:'');
+  return `<div class="adv-group"><div class="adv-date">${label}</div><ul class="adv-list">${rows.join('')}</ul></div>`;
+ }).join('');
+ return '<details id="advance-disclosure" class="report-note analysis-more advance-more"><summary><span class="analysis-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 2.8v4.2M16 2.8v4.2M3.5 10h17M12 13v2.6M12 18h.01"/></svg><span>위험신호 예고 <span class="paren-sm">(24~72시간 · '+items.length+'건)</span></span></span></summary><div class="analysis-box"><p class="analysis-meta" style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap"><span><b>총 '+items.length+'건</b> (기상청 예보 기준)</span><span class="paren-sm">* 종합등급 미반영</span></p>'+body+'</div></details>';
+}
+function overallPanel(areas,data,checks){
+ const regions=MAP_POINTS.map(point=>{
+  const area=areas.find(area=>area.id===point.id);
+  return {id:point.id,name:point.name,area,rank:areaOverviewGrade(area).rank};
+ }).sort(priority);
+ const ranks=regions.map(region=>region.rank);
+ const highest=Math.max(...ranks);
+ const rank=areas===data?.regions&&data?.overall?data.overall.rank:highest>1?highest:ranks.includes(0)?0:1;
+ const official=areas.filter(a=>a.official_rank).sort(priority).map(a=>warningScope(a,state.official_warnings?.error));
+ const prelim=areas.flatMap(a=>a.preliminary||[]);
+ const local=areas.flatMap(analysisLines).sort((a,b)=>Number(b.includes('경보 수치'))-Number(a.includes('경보 수치'))||Number(b.includes('수치 도달'))-Number(a.includes('수치 도달'))||Number(b.includes('가능성'))-Number(a.includes('가능성')));
+ const headline=official.length?'[공식특보] '+official.join(' / '):prelim.length?'[예비특보] '+prelim.join(' / '):'';
+ const reason=headline||(local.length?'[자체분석] '+local[0].split(' · ')[0]:rank===1?'향후 24시간 위험 신호 없음':'예보 또는 특보 자료 확인 필요');
+ const supportingText=headline&&local.length?'[자체분석] '+local[0]:local.length?local[0].split(' · ').slice(1).join(' · '):'';
+ const more=local.length>1?'<details id="analysis-disclosure" class="report-note analysis-more"><summary><span class="analysis-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="M15.6 15.6 21 21M7.3 11.8 9.6 9.5 11.4 11.2 13.8 8.6"/></svg><span>위험신호 상세 <span class="paren-sm">(24시간 이내 · '+local.length+'건)</span></span></span></summary><div class="analysis-box"><ul class="adv-list">'+local.map(analysisBadgeHtml).join('')+'</ul></div></details>':'';
+ const cards=regions.map(region=>`<li data-sheet="${E(region.id)}" data-rank="${region.rank}"><svg aria-hidden="true" focusable="false" viewBox="0 0 20 20" style="position:absolute;right:2px;top:2px;width:clamp(8px,2.25vw,11px);height:auto;pointer-events:none;color:#476579" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="8" cy="8" r="5.8"/><path d="M12.4 12.4L18 18"/></svg><b role="button" tabindex="0" aria-haspopup="dialog" aria-label="${E(region.name)} 상세예보 열기">${E(region.name)}${checkBadge(region.id,checks.get(region.id))}</b><span>${[1,1.5,2,3].includes(region.rank)?'('+gradeLabels[region.rank]+')':gradeLabels[region.rank]}</span></li>`).join('');
+ const colors={0:'#667785',1:'#087b0b',1.5:'#e5bd00',2:'#ef7900',3:'#c51b25'};
+ const officialHtml=official.length?groupedWarningHtml(areas,state.official_warnings?.error):'';
+ const prelimHtml=!officialHtml&&prelim.length?groupedPrelimHtml(areas):'';
+ const reasonBody=officialHtml||prelimHtml||(reason.startsWith('[자체분석] ')?`<div class="warning-group-line"><b class="warn-tag" data-level="analysis">자체분석</b><span>${E(reason.slice(7)).replace(/(\([^)]+\))/g,'<span class="paren-sm">$1</span>').replace(/\s+(\*\s*(?:경보|주의보)\s*수치 도달예상)/g,'<br><span class="paren-sm">$1</span>')}</span></div>`:`<b class="${reason.startsWith('[자체분석]')&&reason.length<=36?'analysis-line':''}">${E(reason)}</b>`);
+ const supportingHtml=supportingText?(supportingText.startsWith('[자체분석] ')?`<div class="warning-group-line"><b class="warn-tag" data-level="analysis">자체분석</b><span>${E(supportingText.slice(7)).replace(/(\([^)]+\))/g,'<span class="paren-sm">$1</span>').replace(/\s+(\*\s*(?:경보|주의보)\s*수치 도달예상)/g,'<br><span class="paren-sm">$1</span>')}</span></div>`:`<small class="metric-badge${supportingText.startsWith('[자체분석]')&&supportingText.length<=36?' analysis-line':''}">${E(supportingText)}</small>`):'';
+ return `<section class="overall-box" style="--overall-color:${colors[rank]}"><h3 class="overall-heading"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 20 6v5.5c0 4.5-3.1 7.8-8 10-4.9-2.2-8-5.5-8-10V6l8-3.5Z"/><path d="M12 7v5m0 3.2v.1"/></svg><span>기상위험 종합전망 <small class="summary-basis">(시·군 전역)</small></span></span><span style="display:inline-flex;align-items:center;gap:4px"><button id="summary-copy-btn" class="guide-toggle" type="button" style="white-space:nowrap">요약 복사</button><button id="decision-toggle" class="guide-toggle" type="button" aria-controls="decision-rules" aria-expanded="false">판정 기준 보기</button></span></h3>
+ <div class="forecast-grade-body"><div class="forecast-grade-summary" data-rank="${rank}">
+ <strong class="forecast-grade-status"><span class="forecast-grade-symbol" aria-hidden="true">${gradeShape(rank)}</span>${gradeLabels[rank]}</strong>
+ <div class="forecast-grade-reason" data-one-line="${!officialHtml && !prelimHtml && reason.startsWith('[공식특보]') && reason.length<=32 && !reason.includes(" / ")}">${reasonBody}${(officialHtml||prelimHtml)?'':supportingHtml}</div>
+ </div><ul class="forecast-grade-regions" aria-label="감시지역별 최종 위험등급">${cards}</ul><p class="check-note" role="status" hidden></p>${(officialHtml||prelimHtml)&&supportingHtml?`<div class="report-note separated-analysis">${supportingHtml}</div>`:''}${more}${advancePanel(areas)}</div><div id="decision-rules" class="decision-rules" hidden>${areaForecastPanel()}<h4>등급 판정</h4><ol class="decision-grade-list">
+ <li data-rank="3"><b>위험</b><span>${gradeExplanations[3]}</span></li>
+ <li data-rank="2"><b>주의</b><span>${gradeExplanations[2]}</span></li>
+ <li data-rank="1.5"><b>관심</b><span>${gradeExplanations[1.5]}</span></li>
+ <li data-rank="1"><b>양호</b><span>${gradeExplanations[1]}</span></li>
+ <li data-rank="0"><b>평가 제한</b><span>${gradeExplanations[0]}</span></li>
+ </ol>${criteriaPanel(areas)}</div></section>`;
+}
+
+const gradeLabels={0:'평가 제한',1:'양호',1.5:'관심',2:'주의',3:'위험'};
+const gradeStyles={0:'unknown',1:'good',1.5:'interest',2:'warn',3:'red'};
+const gradeSymbols={0:'—',1:'✓',1.5:'!',2:'!',3:'!'};
+function nearReason(area){return Object.keys(area.hazards).filter(k=>area.hazards[k].near_rank===area.near_rank).join('·')+' '+gradeLabels[area.near_rank]+' 수치 예상'}
+function combinedNote(area){
+ if(!area||area.forecast_rank==null)return '';
+ const official=area.official_rank?gradeLabels[area.official_rank]+' · '+area.official_targets.join(', '):state.official_warnings?.error?'확인 필요':'발효 없음';
+ const weather=area.near_rank?' / 초단기 '+nearReason(area):'';
+ const info='자체 예보 '+gradeLabels[area.forecast_rank]+weather+' / 공식특보 '+official+' / 최종 '+gradeLabels[area.rank]+(area.check_required?' · 자료 확인 필요':'');
+ const ice='';
+ return '<p class="report-note">'+E(info)+'<br>판정 근거 · '+E(area.basis||'공식특보 및 자체 관심 기준')+ice+analysisLines(area).map(s=>'<br>자체분석 · '+E(s)).join('')+'</p>';
+}
+const gradeExplanations={
+ 3:'기상청 공식 경보 발효',
+ 2:'기상청 공식 주의보 발효',
+ 1.5:'향후 24시간 자체분석 신호 또는 기상청 예비특보',
+ 1:'감시 대상 기상위험 기준 미만',
+ 0:'필수 기상자료 부족 또는 수신 오류'
+};
+function gradeGuide(){
+ return `<div id="grade-guide" class="grade-guide" hidden><dl>${[1,1.5,2,3,0].map(rank=>`<div><dt><span class="grade-dot" data-rank="${rank}" aria-hidden="true"></span>${gradeLabels[rank]}</dt><dd>${gradeExplanations[rank]}</dd></div>`).join('')}</dl></div>`;
+}
+function hazardCriteria(){
+ const coldAdvisory='10~4월 · 아침 최저 −12℃ 이하가 이틀 이상 지속, 또는 전날보다 10℃ 이상 낮고 3℃ 이하이면서 평년보다 3℃ 이상 낮음';
+ return [
+  ['호우','호우','3시간 60 mm 이상 또는 12시간 110 mm 이상','rain','3시간 90 mm 이상 또는 12시간 180 mm 이상'],
+  ['대설','대설','24시간 신적설 5 cm 이상','snow','24시간 신적설 20 cm 이상 (산지 30 cm 이상)'],
+  ['한파','기온',state.low==null?coldAdvisory:state.low+'℃ 이하','cold',
+   '10~4월 · 아침 최저 −15℃ 이하가 이틀 이상 지속, 또는 전날보다 15℃ 이상 낮고 3℃ 이하이면서 평년보다 3℃ 이상 낮음',coldAdvisory],
+  ['강풍','강풍','예보 풍속 기준 · 관심 10, 주의 14, 위험 21 m/s (산지 12, 17, 24 m/s). 순간풍속은 자체 판정에서 제외','wind',
+   '육상 풍속 21 m/s 또는 순간풍속 26 m/s 이상 (산지 24 m/s 또는 순간풍속 30 m/s 이상)',
+   '육상 풍속 14 m/s 또는 순간풍속 20 m/s 이상 (산지 17 m/s 또는 순간풍속 25 m/s 이상)'],
+ ];
+}
+
+function reportMark(g){const c=gradeStyles[g.rank],i=gradeSymbols[g.rank];return `<span class="mark ${c}"><span class="symbol"><i>${i}</i></span>${gradeLabels[g.rank]}${g.limited&&g.rank>0?'*':''}</span>`;}
+function refIcon(n){const a={map:'<path d="M2 4l6-2 6 2 6-2v16l-6 2-6-2-6 2zM8 2v16M14 4v16"/>',cloud:'<path d="M5 17a4 4 0 1 1 1-8 6 6 0 0 1 11-1 5 5 0 0 1 0 10H5"/>',rain:'<path d="M5 13a3 3 0 1 1 1-6 5 5 0 0 1 9-1 4 4 0 0 1 0 7H5M7 16l-1 3m6-3-1 3m6-3-1 3"/>',snow:'<path d="M11 1v20M2 6l18 10M2 16L20 6M8 3l3 3 3-3M8 19l3-3 3 3M3 10l4-1-1-4m10 12-1-4 4-1M3 12l4 1-1 4m10-12-1 4 4 1"/>',wind:'<path d="M2 7h12a2.5 2.5 0 1 0-2.5-2.5M2 11h17a2 2 0 1 1-2 2M2 15h9a2 2 0 1 1-2 2"/>',cold:'<path d="M9 13V4a2 2 0 0 1 4 0v9a5 5 0 1 1-4 0zM11 7v10M16 6h3m-3 4h2"/>'};return `<svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${a[n]}</svg>`;}
+function areaOverviewGrade(area){
+ if(!area)return {rank:0,limited:true,reason:'최신 전체 예보 확인 중'};
+ return {rank:area.rank,limited:area.check_required||area.limited>0,reason:areaGridSummary(area)};
+}
+function regionIcons(point,area,grade){
+ const buttons=hazardCriteria().map(([name,key,rule,icon])=>{
+  const label=key==='기온'&&state.low!=null?'저온':name;
+  const stats=area?.hazards?.[key],g={rank:stats?.rank??0,limited:!stats||stats.check_required||!stats.rank||stats.limited>0};
+  const color=gradeStyles[g.rank],symbol=gradeSymbols[g.rank];
+  const title=`${label} · ${gradeLabels[g.rank]}${g.limited&&g.rank>0?' · 일부 평가 제한':''}`;
+  const evidence=stats?`전체 ${area.total}칸 · 자체분석 관심 ${stats.signal_grids?.length||0}칸 (경보 수치 ${stats.high}칸 · 주의보 수치 ${stats.watch}칸)${stats.limited?' · 확인 필요 '+stats.limited+'칸':''}`:'최신 전체 예보 확인 중';
+  const threshold=key==='대설'?snowThresholdLabel(area?.snow_threshold):'';
+  const reason=stats?.check_required?"자료 확인 필요":g.limited?area?.cells?.flatMap(c=>c.limitations||[]).find(v=>v.name===label)?.reason||'시·군 격자 자료 미수신':'';
+  const detail=[title,stats?.targets?.join(" · "),threshold,evidence,reason,'비교 기준: '+rule].filter(Boolean).join(' · ');
+  return `<button type="button" class="region-hazard ${color}" aria-label="${E(point.name+' '+title)}" title="${E(title)}" aria-expanded="false" aria-controls="hazard-${point.id}" data-hazard-detail="${E(detail)}">${refIcon(icon)}<span aria-hidden="true">${symbol}</span></button>`;
+ }).join('');
+ return `<div class="region-grade-row">${reportMark(grade)}<div class="region-hazards">${buttons}</div></div><small class="region-hazard-detail" id="hazard-${point.id}" hidden></small>`;
+}
+function criteriaPanel(areas){
+const criteria=hazardCriteria().map(([label,key,rule,icon,warning,advisory=rule])=>{
+ const restricted=MAP_POINTS.filter(point=>{
+  const stats=areas.find(area=>area.id===point.id)?.hazards?.[key];
+  return !stats||stats.check_required||!stats.rank||stats.limited>0;
+ }).map(point=>point.name);
+ const interest={'호우':'3시간 30 mm 이상 또는 12시간 55 mm 이상','강풍':'예보 풍속 10 m/s 이상 (산지 12 m/s 이상)','기온':'10~4월 · 향후 24시간 내 아침 최저 −12℃ 이하','대설':'눈·진눈깨비 예보, 미량 신적설 포함'};
+ const thresholds=`<dl class="criteria-levels"><dt>관심</dt><dd>자체 기준 · ${E(interest[key])}</dd><dt>주의보</dt><dd>${E(advisory)}</dd><dt>경보</dt><dd>${E(warning)}</dd></dl>`;
+ const applied=advisory!==rule?`<small class="criteria-applied">대시보드 적용 · ${E(rule)}</small>`:'';
+ const id=`criteria-hazard-${icon}`;
+ return {
+  button:`<button type="button" class="criteria-hazard-toggle" aria-expanded="false" aria-controls="${id}"><span class="hazard-name">${refIcon(icon)}${label}</span></button>`,
+  body:`<div class="criteria-hazard-body" id="${id}" hidden>${thresholds}${key==='호우'?'<small class="criteria-applied">향후 24시간 연속 3·12시간 누적 강수량 중 높은 등급 적용. 범위는 하한으로 판정하고 상한에 따른 가능성은 상세 예보에 표시합니다.</small>':''}${applied}${restricted.length?`<small class="criteria-limited">평가 제한: ${E(restricted.join('·'))}</small>`:''}</div>`,
+ };
+});
+const buttons=criteria.map(item=>item.button).join('');
+const bodies=criteria.map(item=>item.body).join('');
+return `<div id="risk-criteria" class="criteria-panel"><h4>기상 항목별 기준</h4><div class="criteria-hazards" role="group" aria-label="기상 항목별 기준">${buttons}</div>${bodies}<details class="criteria-sources" id="criteria-sources"><summary>적용 범위·자료 출처</summary><p class="report-note">대설 경보 기준은 홍천산지(내면)와 겹치는 예보 구역에 30 cm, 그 외 감시 구역에 20 cm를 적용합니다.</p><p class="report-note">눈·진눈깨비는 적설 0cm도 관심입니다. 자체분석은 수치가 높아도 관심까지 적용하며, 주의·위험은 발효 특보로만 부여합니다.</p><p class="report-note">향후 24시간 기준 · 이후 72시간까지는 사전안내만 표시</p>${state.cold_climate?`<p class="report-note">한파 평년값: 관측소가 있는 ${state.cold_climate.grids}개 예보 구역에 <a href="https://data.kma.go.kr/climate/average30Years/selectAverage30YearsKoreaFileset.do?pgmNo=716" rel="noopener">기상청 ${E(state.cold_climate.period)} 일별 최저기온 평년값</a>을 적용합니다.</p>`:''}<p class="report-note">각 시·군의 예보 구역을 기준과 비교한 결과입니다. 공식 특보는 기상청에서 확인할 수 있습니다. <a href="https://www.weather.go.kr/w/forecast/guide/standard.do" rel="noopener">기상청 특보 발표기준</a> · <a href="https://www.weather.go.kr/w/special-report/overall.do" rel="noopener">특보 현황</a></p></details></div>`;
+}
+
+function chooseLive(hourly,aws,site,now,grid){
+ const age=r=>(now-Date.parse(r?.observed))/60000;
+ const same=['label','x','y'].every(k=>aws?.site?.[k]===site?.[k]);
+ if(same&&age(aws)>=0&&age(aws)<=10&&['T1H','RN1'].every(k=>Number.isFinite(aws.current?.[k]))){
+   const current={...aws.current},extra=[];
+   const usable=hourly&&!hourly.obs_stale&&age(hourly)>=0&&age(hourly)<=120;
+   const windMissing=!Number.isFinite(current.WSD);
+   const useGrid=windMissing&&Number.isFinite(grid?.speed)&&grid.speed>=0&&grid.speed<150&&age(grid)>=0&&age(grid)<=30&&
+     ['label','x','y'].every(k=>grid.site?.[k]===site?.[k])&&(!usable||!Number.isFinite(hourly.current?.WSD)||age(grid)<=age(hourly));
+   if(useGrid)current.WSD=grid.speed;
+   const windDelayed=windMissing&&!(useGrid&&aws.station==='351'&&site?.label==='남면'&&site.x===60&&site.y===134);
+   const windInfo=useGrid?' · 풍속 격자실황 '+tm(grid.observed):aws.wind_field==='WS1'?' · 풍속 1분 평균':'';
+   if(usable)for(const [key,label] of [['WSD','풍속'],['PTY','강설']]){
+     if(!Number.isFinite(current[key])&&Number.isFinite(hourly.current?.[key])){
+       current[key]=hourly.current[key];extra.push(label);
+     }
+   }
+   const supplement=extra.length?' · '+extra.join('/')+' 초단기실황 관측 '+hourly.observed.slice(5,16).replace('T',' ')+' 수신 '+(hourly.received_at?.slice(11,16)||'미확인'):'';
+   return {...aws,current,windMissing:windDelayed,delay:windDelayed,supplement,gridWind:useGrid,windTime:useGrid?grid.observed:extra.includes('풍속')?hourly.observed:null,snowTime:extra.includes('강설')?hourly.observed:null,source:'AWS '+aws.name+'('+aws.station+')'+(aws.exact?'':' · 대체 지점 '+aws.area)+windInfo,obs_stale:false};
+ }
+ if(!hourly||!(age(hourly)>=0))return null;
+ return {...hourly,source:'초단기실황',delay:true,obs_stale:!!hourly.obs_stale||age(hourly)>120};
+}
+
+function observationStatus(region){
+ const received=region?.observed&&['T1H','WSD','RN1'].some(key=>Number.isFinite(region.current?.[key]));
+ return received?(region.obs_stale?'old':'fresh'):'missing';
+}
+const observationGradeStyles=gradeStyles;
+const observationGradeColors={0:'#657381',1:'#087414',1.5:'#f6d000',2:'#ed7900',3:'#aa1320'};
+
+function currentObservationAssessment(region,snow){
+ const current=region?.current||{};
+ const fresh=observationStatus(region)==='fresh';
+ const snowFresh=Boolean(snow&&snow.age<=2*60*60000);
+ const snowAbsent=fresh&&[0,1,4,5].includes(current.PTY);
+ const fields=[
+  {label:'1시간 강수량',icon:'rain',reading:current.RN1,unit:' mm',watch:50,danger:72},
+  {label:'현재 강설 여부',icon:'snow',reading:snow?.depth,unit:' cm'},
+  {label:'기온',icon:'cold',reading:current.T1H,unit:'℃',watch:-12,danger:-15,below:true},
+  {label:'풍속',icon:'wind',reading:current.WSD,unit:' m/s',watch:14,danger:21},
+ ];
+ const evaluated=fields.map(({label,icon,reading,unit,watch,danger,below})=>{
+  const hasValue=Number.isFinite(reading);
+  const isSnow=icon==='snow',isFresh=isSnow?snowFresh:fresh;
+  const time=isSnow?snow?.observed:icon==='wind'&&region?.windTime?region.windTime:region?.observed;
+  const position=isSnow&&snow?.station?' · '+snow.station:icon==='wind'&&region?.gridWind?' · 격자실황':icon==='wind'&&region?.windTime?' · 초단기실황':icon==='wind'&&region?.wind_field==='WS1'?' · 1분 평균':'';
+  const meets=threshold=>below?reading<=threshold:reading>=threshold;
+  if(isSnow){
+   const falling=fresh&&[2,3,6,7].includes(current.PTY);
+   const observation=(region?.snowTime?'초단기실황 '+tm(region.snowTime)+(falling?' 강설':' 강설 없음'):(falling?'현재 강설':snowAbsent?'현재 강설 없음':'강설 여부 미확인'))+
+     (hasValue?' · 기존 적설 '+reading+' cm'+position+' · '+tm(time)+(snowFresh?'':' 이전 관측'):' · 적설량 미확보');
+   return {label,icon,rank:falling?1.5:snowAbsent?1:0,observation,detail:observation};
+  }
+  const rank=(!hasValue||!isFresh)?0:meets(danger)?3:meets(watch)?2:1;
+  const comparison=below?'이하':'이상';
+  const observation=hasValue?`${label} ${reading.toFixed(1)}${unit}${position} · ${tm(time)}${isFresh?'':' · 이전 관측'}`:`${label} 관측 자료 없음`;
+  const criterion=rank>1?label+' '+gradeLabels[rank]+' 기준('+(rank===3?danger:watch)+unit+' '+comparison+') 충족':'';
+  return {label,icon,rank,observation,criterion,detail:`${observation} · 실황 참고 기준 주의 ${watch}${unit} ${comparison}, 위험 ${danger}${unit} ${comparison}`};
+ });
+ const rank=[3,2,1.5,0,1].find(candidate=>evaluated.some(field=>field.rank===candidate));
+ const signals=evaluated.filter(field=>field.rank===rank&&rank>1).map(field=>field.observation);
+ const limited=evaluated.filter(field=>field.rank===0).map(field=>field.label);
+ const evidence=[...signals,limited.length&&`${limited.join('·')} 자료 미확보 또는 이전 관측`,
+  snowAbsent&&!snowFresh&&(region?.snowTime?tm(region.snowTime)+' 강설 없음':'현재 강설 없음')].filter(Boolean).join(' / ');
+ return {rank,fields:evaluated,evidence:evidence||'실황 참고 기준에 해당하는 관측값 없음'};
+}
+
+const priority=(a,b)=>b.rank-a.rank;
+function gradeShape(rank){
+ const shape={3:'M2 2H14V14H2Z',2:'M8 1L15 14H1Z',1.5:'M8 0L16 8L8 16L0 8Z',1:'M8 1a7 7 0 1 0 .01 0Z',0:'M1 6H15V10H1Z'};
+ return `<svg class="grade-shape" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="${shape[rank]}"/></svg>`;
+}
+function checkBadge(id,note){
+ return note?`<button type="button" class="check-data" aria-label="${E(note)}" data-check="${id}" aria-expanded="false">[!]</button>`:'';
+}
+function weatherCard(point,site,region,rank,fields){
+ const c=region?.current||{},snow=fields.find(f=>f.icon==='snow');
+ const fmt=(n,u)=>Number.isFinite(n)?n.toFixed(1)+u:'미확인';
+ const time=x=>!x?'미확인':x.slice(0,10)===new Date(Date.now()+32400000).toISOString().slice(0,10)?x.slice(11,16):tm(x);
+ const snowLabel=region?.snowTime?'강설('+time(region.snowTime)+')':'강설';
+ const items=[['기온',fmt(c.T1H,'℃')],['1시간 강수량',fmt(c.RN1,'mm')],[snowLabel,snow.rank===1?'없음':snow.rank===1.5?'있음':'미확인'],['풍속',fmt(c.WSD,'m/s')]];
+ const colors={0:['#536170','#edf1f5'],1:['#007538','#dcf7e6'],1.5:['#845900','#fff4bc'],2:['#a54400','#ffead5'],3:['#ac1725','#ffe2e4']};
+ const [ink,tint]=colors[rank];
+ const reason=rank===1?'기상위험 기준 미도달':observationExplanation('',region,rank,fields).split('판정 사유  ').pop();
+ const delay=region?.windMissing?'AWS 풍속 지연':region?.delay?'AWS 자료 지연':!region?'자료 미수신':'';
+ const meta=['관측 '+time(region?.observed),'수신 '+time(region?.received_at),delay,region?.obs_stale?'이전 관측':''].filter(Boolean).join(' | ');
+ const timeDate=new Date(Date.now()+32400000).toISOString().slice(5,10); const source=(region?.source||'')+(region?.supplement||'').replace('초단기실황 관측 '+timeDate+' ','실황 ').replace(/ 수신 (?:[0-9:]+|미확인)$/,' 관측');
+ const reasonHtml=(rank===1||rank===1.5)?'':`<span class="wc-result" style="color:${ink}">실황판정 : ${E(reason)}</span>`;
+ return `<span class="wc-top"><strong>${E(point.name+(site?' '+site.label:'')+' 기상현황')}</strong><span style="color:${ink};background:${tint}">${gradeLabels[rank]}</span></span><span class="wc-grid">${items.map(([k,v])=>`<span>${k}<strong>${E(v)}</strong></span>`).join('')}</span>${reasonHtml}<span class="wc-meta">${E(meta)}</span>${source?`<span class="wc-source">${E(source)}</span>`:''}<span class="wc-meta"><span class="paren-sm">* 실시간 눈 확인은 현장 CCTV 참고</span></span>`;
+}
+function drawWeatherDetail(button){
+ const el=document.getElementById(button.getAttribute('aria-controls'));
+ el.classList.toggle('weather-card',!!button.dataset.card);
+ if(!button.dataset.card){el.textContent=button.dataset.hazardDetail;return}
+ el.innerHTML=button.dataset.card;
+ if(button.closest('tr')?.dataset.official){
+  const offRank=Number(button.closest('tr').dataset.official);
+  const pill=el.querySelector('.wc-top>span');
+  if(pill){
+   pill.textContent=gradeLabels[offRank];
+   pill.style.color=offRank===3?'#ac1725':'#a54400';
+   pill.style.background=offRank===3?'#ffe2e4':'#ffead5';
+  }
+  const note=document.createElement('span');
+  const offRaw=button.dataset.hazardDetail.split(' · '+button.dataset.place)[0]+' 발효 중';
+  const offM=offRaw.match(/^(공식특보)\s*·\s*(.+)$/);
+  note.innerHTML=offM?E(offM[1])+'<span class="paren-sm">('+E(offM[2])+')</span>':E(offRaw);
+  note.style.color=offRank===3?'#ac1725':'#a54400';
+  el.querySelector('.wc-top').after(note);
+ }
+}
+
+
+function observationExplanation(location,region,rank,fields){
+ const current=region?.current||{};
+ const value=(n,unit)=>Number.isFinite(n)?n.toFixed(1)+unit:'미확인';
+ const snow=fields.find(f=>f.icon==='snow');
+ const snowText=snow.rank===1?'없음':snow.rank===1.5?'있음':'미확인';
+ const when=region?.observed?'관측 '+tm(region.observed)+' · 수신 '+(region.received_at?tm(region.received_at):'미확인')+'\n'+(region.delay?(region.windMissing?'풍속 지연 · ':'AWS 지연 · '):'')+(region.source||'')+(region.supplement||'')+(region.obs_stale?' · 이전 관측':''):'관측 시각 미확인';
+ const readings=[
+  '기온 '+value(current.T1H,'℃'),
+  '1시간 강수량 '+value(current.RN1,'mm'),
+  '강설 '+snowText,
+  '풍속 '+value(current.WSD,'m/s')
+ ];
+ const unknown=fields.filter(f=>!f.rank).map(f=>f.icon==='snow'?'강설':f.label);
+ const reasons=fields.filter(f=>f.rank>1&&f.rank===rank).map(f=>f.icon==='snow'?(region?.snowTime?tm(region.snowTime):'현재')+' 눈 또는 진눈깨비 관측':f.criterion);
+ if(rank===1)reasons.push('네 항목 모두 실황 위험 기준에 해당하지 않음');
+ if(unknown.length)reasons.push(unknown.join('·')+(region?.obs_stale?' 최신 관측 없음':' 자료 미확인'));
+ return [location+' ('+gradeLabels[rank]+') · '+when,readings.join('  ·  '),'판정 사유  '+reasons.join(' / ')].join('\n');
+}
+
+function reportOverview(rs,areas,checks){
+ const points=state.mode==='scenario'?MAP_POINTS:LIVE_MONITOR_POINTS;
+ const observations=new Map((state.yeoju_observation?[...rs,state.yeoju_observation]:rs).map(region=>[region.id,region]));
+ const selectedSites=state.mode==='live'?state.mobile?.observation_sites||{}:{};
+ const observed=new Map(points.map(point=>{
+  const site=selectedSites[point.id];
+  if(site){
+   const sample=state.site_observations?.[point.id];
+   const matches=sample?.site?.label===site.label&&sample.site.x===site.x&&sample.site.y===site.y;
+   return [point.id,chooseLive(matches?sample:null,state.live_aws?.[point.id],site,Date.now(),state.site_wind?.[point.id])];
+  }
+  const hourly=observations.get(point.id);
+  const hub=state.hub_observations?.[point.id];
+  return [point.id,state.mode==='live'?chooseLive(hourly,state.live_aws?.[point.id],null,Date.now(),state.site_wind?.[point.id]):selectMobileObservation(hourly,hub)];
+ }));
+ const byId=new Map(areas.map(a=>[a.id,a]));
+ const assessments=new Map(points.map(point=>{
+  const actual=currentObservationAssessment(observed.get(point.id),selectedSites[point.id]?null:snowReadings(point.id)[0]);
+  const area=byId.get(point.id);
+  const gaps=actual.fields.filter(f=>!f.rank).map(f=>f.label);
+  const onlyColdRef=area&&area.rank>0&&!state.area_forecast?.unverified&&!area.stale&&area.received>=area.total&&Array.isArray(area.reasons)&&area.reasons.length>0&&area.reasons.every(r=>/전일 아침 최저|격자 평년/.test(r));
+  const notes=[gaps.length?'실황 · '+gaps.join(', ')+' 미확보 또는 이전 관측':'',
+   !onlyColdRef&&(!area||!area.rank||area.check_required||area.limited>0)?'전망 · '+(area?.reasons?.join?.(' / ')||(!area?'예보 미수신':'자료 확인 필요')):''].filter(Boolean);
+  if(notes.length)checks.set(point.id,point.name+' — '+notes.join(' / '));
+  return [point.id,actual];
+ }));
+ const slots={
+  POCHEON:[83,240,218,319],YANGJU:[83,312,191,336],GURI:[83,384,191,365],
+  SEONGNAM:[83,456,205,388],YONGIN:[83,528,214,415],ICHEON:[83,600,236,439],
+  SEJONG:[83,672,213,665],GAPYEONG:[439,240,265,317],HONGCHEON:[439,312,319,326],
+  NAMYANGJU:[439,384,254,354],YANGPYEONG:[439,456,277,377],YEOJU:[439,528,311,405],
+  GYEONGSAN:[439,672,323,698]
+ };
+ const accents={0:'#c1ced7',1:'#61f5c5',1.5:'#fff16a',2:'#ffb564',3:'#ff7981'};
+ const mapPoints=points.filter(p=>slots[p.id]).map(point=>{
+  const {rank}=assessments.get(point.id),color=rank===1?'#006b32':areaColors[rank],line=accents[rank];
+  const [cx,cy,x,y]=slots[point.id],w=point.name.length===3?134:112;
+  const edge=cx+Math.sign(x-cx)*w/2;
+  return `<g data-obs-id="${E(point.id)}"><title>${E(point.name)}${['SEJONG','GYEONGSAN'].includes(point.id)?'시청 기준':''} · ${gradeLabels[rank]} · ${tm(observed.get(point.id)?.observed)}</title>
+  <path d="M${edge} ${cy}L${x} ${y}" stroke="#001524" stroke-width="7"/>
+  <path d="M${edge} ${cy}L${x} ${y}" stroke="${line}" stroke-width="3.6"/>
+  <circle role="button" aria-label="${E(point.name)} 핀 CCTV" cx="${x}" cy="${y}" r="10" fill="${color}" stroke="white" stroke-width="4"/>
+  <rect role="button" aria-label="${E(point.name)} 지역명 CCTV" x="${cx-w/2}" y="${cy-22}" width="${w}" height="44" rx="22" fill="${color}" stroke="${line}" stroke-width="1.8"/>
+  <text x="${cx}" y="${cy+9}" text-anchor="middle" font-size="28" font-weight="900" fill="${rank===1||rank===3?'white':'#112539'}">${E(point.name)}</text></g>`;
+ }).join('');
+ const map=`<svg viewBox="15 200 500 615" role="group" aria-label="${mapPoints?'관심지역 실황 등급 개략도':'실황 자료 없음'}">
+ <defs><linearGradient id="landBlue" x2="1" y2="1"><stop stop-color="#2b526e"/><stop offset=".52" stop-color="#102d46"/><stop offset="1" stop-color="#284b63"/></linearGradient></defs>
+ <path fill="url(#landBlue)" stroke="#77d5f6" stroke-width="3.5" stroke-linejoin="round" d="M304 220 Q310 217 310 230 L328 251 343 252 350 264 359 287 374 292 379 305 393 315 387 328 379 356 392 370 406 375 410 390 426 402 434 416 456 428 452 458 438 473 423 476 410 507 385 493 376 497 363 483 356 484 354 501 345 504 338 495 323 502 311 499 302 490 290 493 283 510 264 526 250 528 243 541 226 545 215 555 207 554 197 564 185 565 180 545 170 536 174 524 153 515 149 494 137 491 135 460 150 451 147 440 138 437 134 426 123 421 126 399 135 389 126 376 130 363 124 354 134 335 136 325 152 312 168 304 177 289 192 283 224 284 237 275 239 262 248 258 259 261 268 256 271 248 284 246 296 228Z"/>
+ <path fill="none" stroke="#74c3e9" stroke-opacity=".76" stroke-width="1.5" d="M230 282l12 7 9-6 17 4 10-3 22 7 18-4 10-35M249 287l-7 15 5 17-8 12 4 19-18 17-22-9-13-13-12 4-16-9M301 290l-5 19 15 13 15 4 17-10 3-16 13-13M325 326l-26 22-5 25 11 12 18 6 7 28 19 14 22-7 23 15 32 4 22-12M294 374l-29-2-11 19 7 20 28-5 16 14 25-1M261 411l-20 16-19-2-10 19 8 14-7 24-19 11-34 12M212 444l-22-16-12 2-7-25 11-18-9-18 17-24M214 481l31 4 20 10 20-3 15 3M348 433l-7 25-14 8-17 25"/>
+ <!-- SIG 36110, kr_sig.geojson. City Hall (127.2890394 E, 36.480058 N) projected to 213,665. -->
+ <path d="M182.4,624.7 180.8,625.2 179.2,622.6 176.1,621.5 176.0,618.1 174.5,617.1 175.7,615.4 177.4,615.2 176.3,613.7 176.6,610.0 175.4,608.0 175.7,605.5 177.4,604.3 175.7,601.4 178.4,596.5 177.4,591.8 176.5,590.6 176.2,592.3 172.2,592.6 170.6,587.4 168.3,586.2 174.0,582.3 175.0,579.1 176.6,579.6 177.2,577.8 178.6,577.5 181.2,579.3 183.7,578.7 189.2,580.1 190.5,582.6 194.9,583.7 195.3,585.5 198.4,586.5 200.7,588.9 201.0,590.5 202.8,590.2 204.4,591.8 208.7,590.8 209.9,592.1 218.1,595.3 216.3,602.2 213.0,603.2 211.3,609.0 209.3,609.9 210.3,612.1 213.9,611.3 213.8,614.8 215.0,615.3 214.9,616.8 216.5,619.2 216.1,621.0 217.9,623.3 217.4,626.6 215.9,628.3 217.6,629.5 222.0,629.2 225.9,633.6 226.6,636.6 228.0,635.8 232.0,636.8 237.5,634.7 236.0,636.2 237.6,636.4 236.1,637.5 237.7,639.1 237.8,640.9 239.1,641.6 239.3,643.8 243.8,643.7 245.1,645.2 246.1,649.9 243.1,651.0 246.2,654.8 246.7,659.4 242.7,661.0 239.3,658.0 235.0,662.2 232.9,661.3 232.0,663.9 233.8,666.8 232.5,670.6 231.6,670.5 232.3,673.3 230.8,676.2 228.5,677.4 227.4,681.9 224.1,684.6 222.0,684.4 220.6,685.6 219.1,684.1 217.0,684.1 216.4,685.1 214.4,684.9 213.6,687.0 209.6,687.8 205.7,686.8 204.6,687.7 204.7,689.5 202.3,690.3 200.3,687.4 200.7,686.3 195.8,685.3 193.2,681.0 188.0,678.9 188.8,676.6 187.9,674.6 189.6,672.2 189.2,670.2 187.8,669.9 186.1,666.9 185.7,665.2 187.0,661.9 184.3,660.5 181.9,660.7 180.9,659.0 182.4,657.2 180.1,654.1 183.4,650.7 180.9,646.6 181.2,643.6 182.5,642.4 184.2,643.1 186.1,642.2 184.5,640.1 186.6,635.8 189.2,634.9 190.5,631.2 188.4,629.6 186.4,630.2 185.4,628.2 185.9,625.7 184.0,626.7 182.4,624.7Z" fill="url(#landBlue)" stroke="#77d5f6" stroke-width="3.5" stroke-linejoin="round"/>
+ <!-- SIG 47290, kr_sig.geojson. City Hall (128.7412009 E, 35.8250899 N) projected to 323,698. -->
+ <path d="M324.7,640.8 327.3,641.0 331.0,643.5 335.8,641.7 336.8,643.4 342.8,646.8 343.2,649.6 347.2,650.1 349.8,648.8 350.5,650.3 353.2,650.9 354.7,653.2 356.1,653.6 356.9,662.0 354.2,665.1 355.1,667.1 354.9,672.1 359.1,674.1 360.4,676.0 356.0,679.9 356.7,681.8 360.1,684.4 360.6,688.7 362.7,691.7 365.3,691.2 366.5,693.9 368.1,693.9 370.1,695.8 371.7,693.8 374.4,694.8 376.8,693.8 378.8,694.4 379.9,696.3 385.1,692.0 387.3,693.6 384.1,697.8 382.6,702.5 383.0,706.2 381.9,706.4 379.7,711.4 380.3,712.7 376.3,720.6 371.4,721.0 368.8,723.7 369.5,724.8 368.7,725.2 365.9,719.1 365.4,722.0 360.8,724.6 358.0,721.1 356.4,722.0 354.8,721.5 355.8,724.8 353.5,726.9 349.1,725.4 347.1,727.8 343.8,726.3 342.3,727.2 339.7,725.3 336.5,726.1 335.4,729.9 332.6,730.9 332.1,733.3 329.6,735.0 329.9,740.6 327.8,741.0 322.0,738.1 320.5,734.3 315.6,733.9 314.1,729.9 312.3,728.3 312.2,726.1 309.7,726.1 310.1,721.5 307.6,717.4 307.8,715.1 306.3,711.5 306.5,710.2 309.5,707.7 311.4,708.4 316.4,704.3 313.9,697.5 316.6,694.4 318.5,694.2 319.0,690.4 317.6,687.0 318.6,686.7 322.3,689.0 328.2,683.9 327.6,682.5 328.6,681.0 327.4,679.8 329.0,676.1 327.3,670.9 328.2,669.8 326.9,667.0 323.4,665.1 321.7,661.9 323.8,657.0 322.1,652.9 323.5,651.5 324.4,647.0 320.1,642.7 321.6,639.8 324.7,640.8Z" fill="url(#landBlue)" stroke="#77d5f6" stroke-width="3.5" stroke-linejoin="round"/>
+ ${mapPoints}
+ </svg>`;
+ const value=(item,unit)=>Number.isFinite(item)?item.toFixed(1)+unit:'—';
+ const rows=[...points].sort((a,b)=>(assessments.get(b.id).rank-assessments.get(a.id).rank)||a.name.localeCompare(b.name,'ko')).map(point=>{
+  const region=observed.get(point.id),{rank,fields,evidence}=assessments.get(point.id);
+  const site=selectedSites[point.id];
+  const suffix=['HONGCHEON','GAPYEONG','YANGPYEONG'].includes(point.id)?'군':point.id==='SEJONG'?'특별자치시':'시';
+  const location=site?point.name+suffix+' '+site.label:point.name+' 기본 대표지점';
+  const icons=fields.map(field=>`<button type="button" data-obs-icon="${field.icon}" class="region-hazard ${observationGradeStyles[field.rank]}" aria-label="${E(point.name+' '+field.observation)}" title="${E(field.detail)}" aria-expanded="false" aria-controls="observation-${point.id}" data-hazard-detail="${E(location+' · '+field.detail)}">${refIcon(field.icon)}</button>`).join('');
+  const detail=`${location} (${gradeLabels[rank]}) · ${region?.source||'미수신'} · ${evidence}`;
+  const explanation=observationExplanation(location,region,rank,fields);
+  const grade=`<button type="button" data-card="${E(weatherCard(point,site,region,rank,fields))}" data-place="${E(location)}" class="mark obs-status ${observationGradeStyles[rank]}" aria-label="${E(explanation)}" title="${E(explanation)}" aria-expanded="false" aria-controls="observation-${point.id}" data-hazard-detail="${E(explanation)}">${gradeLabels[rank]}</button>`;
+  return `<tr data-obs-id="${E(point.id)}" data-rank="${rank}"><th scope="row" style="border-left:4px solid ${areaColors[rank]}"><span class="site-name" aria-controls="observation-${point.id}">${E(point.name)}${state.mode==='live'&&(!region||region.delay)?'<sup style="font-size:8px;color:#ffb347">*</sup>':''}</span></th><td>${value(region?.current?.T1H,'℃')}</td><td>${grade}</td><td><div class="region-hazards">${icons}</div></td></tr>`;
+ }).join('');
+ const samples=[...observed.values()];
+ const delayed=samples.filter(v=>!v||v.delay).length;
+ const latestReceipt=samples.map(v=>v?.received_at).filter(Boolean).sort().at(-1);
+ const updatedLabel=latestReceipt?(latestReceipt.slice(0,10)===new Date(Date.now()+32400000).toISOString().slice(0,10)?latestReceipt.slice(11,16):tm(latestReceipt))+' 갱신':'갱신 시각 미확인';
+ const receipt=state.mode==='live'?`<small class="observation-received">${E(updatedLabel)}${delayed?'<b style="margin-left:6px;color:#ffab45">지연 '+delayed+'개소</b>':''}</small>`:'';
+ return `<section class="panel report-panel observation-panel"><h3>${refIcon('map')}<span>현재 기상현황 <span class="observation-region-count">(대표지점)</span></span>${receipt}</h3>
+ <div class="report-body"><div class="report-split"><div class="one-mapcol"><div class="report-map">${map}<span style="position:absolute;bottom:4px;right:6px;color:#d1e4ed;font-size:clamp(9px,2.2vw,11px);line-height:1.15;white-space:nowrap;pointer-events:none">&lt; 지역 선택 · 실시간 CCTV &gt;</span></div></div><div class="report-list">
+ <table class="current-observations" aria-label="감시지역별 현재 기온과 실황 등급"><colgroup><col class="obs-region-col"><col class="obs-temp-col"><col class="obs-status-col"><col></colgroup><tbody>${rows}</tbody></table>
+ </div></div>${points.map(point=>`<p class="report-note observation-detail" id="observation-${point.id}" aria-live="polite" hidden></p>`).join('')}
+ </div></section>`;
+}
+
+function officialWarningPanel(){
+ const data=state.official_warnings;
+ const age=Date.now()-Date.parse(data?.checked);
+ const unavailable=!Array.isArray(data?.items)||data.error||!Number.isFinite(age)||age< -60000||age>15*60*1000;
+ const notices=Array.isArray(data?.items)?data.items:[];
+ const grouped=new Map();
+ for(const notice of notices){
+  const preliminary=notice.level==='예비';
+  const title=preliminary?`${notice.kind} 예비특보`:notice.kind+notice.level;
+  const order=preliminary?1:notice.level==='주의보'?2:3;
+  const tagLevel=preliminary?'prelim':notice.level==='주의보'?'2':'3';
+  const key=`${order}|${title}`;
+  if(!grouped.has(key))grouped.set(key,{title,order,tagLevel,items:[]});
+  grouped.get(key).items.push(notice);
+ }
+ const typeRows=[...grouped.values()].sort((a,b)=>b.order-a.order||a.title.localeCompare(b.title,'ko')).map(g=>{
+  const noticeTimeKey=n=>{
+   if(n.level==='예비'){
+    const s=String(n.effective_period||'');
+    const dm=s.match(/(\d{4})-(\d{2})-(\d{2})/);
+    const hm=s.match(/(\d{1,2})\s*~\s*\d{1,2}/);
+    const day=dm?Date.UTC(+dm[1],+dm[2]-1,+dm[3]):Date.parse(n.announced||'')||0;
+    const hr=hm?+hm[1]:s.includes('새벽')?3:s.includes('오전')?9:s.includes('낮')?12:s.includes('늦은 오후')?15:s.includes('오후')?13:s.includes('밤')?18:24;
+    return day+hr*3600000;
+   }
+   return Date.parse(n.effective||n.announced||'')||0;
+  };
+  const list=g.items.sort((a,b)=>(noticeTimeKey(a)-noticeTimeKey(b))||(a.area||'').localeCompare(b.area||'','ko')).map(notice=>{
+   const preliminary=notice.level==='예비';
+   const annDay=String(notice.announced||'').slice(5,10);
+   const expText=String(notice.effective_period||'').replace(/^\d{4}-/,'');
+   const expShort=annDay&&expText.startsWith(annDay+' ')?expText.slice(annDay.length+1):expText;
+   const timing=preliminary?`${tm(notice.announced)} 발표 / ${E(expShort)} 예상`:`${notice.scheduled?'발효 예정':unavailable?'마지막 확인 당시 발효':'발효 중'} ${tm(notice.effective)}`;
+   return `<li><b>${E(notice.area)}</b><small>${timing}</small></li>`;
+  }).join('');
+  return `<li class="official-type-group"><div class="official-type-head"><b class="warn-tag" data-level="${g.tagLevel}">${E(g.title)}</b><span class="paren-sm">(${g.items.length}건)</span></div><ul class="official-type-items">${list}</ul></li>`;
+ }).join('');
+ const emptyMsg=unavailable?'최신 특보 확인 중 또는 미확인':'관심지역 전체 발효·발효 예정·예비특보 없음';
+ const bodyHtml=typeRows?`<ul class="official-by-type">${typeRows}</ul>`:`<p class="official-empty">${emptyMsg}</p>`;
+ const checked=unavailable
+  ? (data?.checked?`최신 특보 확인 불가 · 표시된 특보는 ${tm(data.checked)} 확인 기준`:'기상청 공식 특보 자료 확인 중')
+  : `${tm(data.checked)} 확인`;
+ const preliminary=notices.filter(notice=>notice.level==='예비').length;
+ const scheduled=notices.filter(notice=>notice.level!=='예비'&&notice.scheduled).length;
+ const active=notices.length-scheduled-preliminary;
+ const summary=unavailable?'최신 특보 확인 필요':notices.length
+  ? [active?`발효 중 ${active}건`:'',scheduled?`발효 예정 ${scheduled}건`:'',preliminary?`예비특보 ${preliminary}건`:''].filter(Boolean).join(' · ')
+  : '발효·발효 예정·예비특보 없음';
+ return `<details id="official-warning-details" class="panel official-warning${!unavailable&&!notices.length?' quiet':''}"><summary><svg viewBox="0 0 28 26" aria-hidden="true" fill="white"><path d="M6 7H13V18H6a5.5 5.5 0 0 1 0-11M7 17h5v8H8z"/><path d="M12 8L25 2V23L12 17Z" fill="none" stroke="white" stroke-width="2.5" stroke-linejoin="round"/></svg><span>기상청 공식 특보 <span class="notice-count">(${summary})</span></span></summary><div class="official-warning-heading"><p>${checked}${!unavailable&&data?.ended?.length?" · 해제·종료 확인 "+E(data.ended.map(w=>w.area+" "+w.kind).join(", ")):""}</p><a href="https://www.weather.go.kr/w/wnuri-fct/weather/warning.do" rel="noopener">특보 원문</a></div>${bodyHtml}</details>`;
+}
+const areaColors={0:'#aeb7c0',1:'#168349',1.5:'#ffdf24',2:'#ff851b',3:'#c9242c'};
+function areaGridSummary(region){
+ const entries=[[3,region.high,'위험'],[2,region.watch,'주의'],[1.5,region.interest,'관심']].filter(([,count])=>count).map(([rank,count,label])=>{
+  const causes=[...new Set(region.cells.filter(c=>c.rank===rank).flatMap(c=>c.causes))];
+  return `${causes.length===1?causes[0]+' ':''}${label} ${count}개 구역`;
+ });
+ if(region.check_required)entries.push('자료 확인 필요');
+ if(!entries.length&&region.rank>1)entries.push('격자 외 실황·특보 포함 '+gradeLabels[region.rank]);
+ if(!entries.length)entries.push(region.limited?`추가 확인 필요 ${region.limited}개 구역`:'위험 신호 없음');
+ return region.name+' '+region.total+'개 구역 중 '+entries.join(' · ');
+}
+const areaPlaceNames={"ICHEON":{"66,119":["마장면"],"66,120":["마장면"],"66,121":["마장면","신둔면"],"67,118":["모가면","호법면"],"67,119":["호법면","마장면","모가면"],"67,120":["마장면","호법면","관고동","증일동"],"67,121":["신둔면","마장면","사음동","관고동"],"67,122":["신둔면"],"68,117":["설성면"],"68,118":["모가면","설성면"],"68,119":["호법면","모가면","대포동","단월동","대월면","고담동"],"68,120":["호법면","고담동","증일동","부발읍","율현동","장록동","진리동","단월동","대월면","중리동","관고동","안흥동","마장면"],"68,121":["신둔면","백사면","송정동","갈산동","관고동","증포동","사음동","안흥동","창전동","중리동","부발읍","진리동"],"68,122":["백사면","신둔면"],"69,116":["율면"],"69,117":["설성면","율면"],"69,118":["설성면","모가면","대월면"],"69,119":["대월면","모가면","부발읍","설성면"],"69,120":["부발읍","대월면"],"69,121":["부발읍","백사면","갈산동"],"69,122":["백사면"],"70,115":["율면"],"70,116":["율면"],"70,117":["장호원읍","설성면","율면"],"70,118":["장호원읍","설성면"],"70,119":["장호원읍","설성면"],"70,120":["부발읍"],"70,121":["부발읍"],"71,116":["율면","장호원읍"],"71,117":["장호원읍","율면"],"71,118":["장호원읍"],"71,119":["장호원읍"]},"YANGJU":{"58,132":["광적면"],"59,129":["장흥면"],"59,130":["장흥면"],"59,131":["백석읍","장흥면","광적면"],"59,132":["광적면","백석읍"],"59,133":["광적면","남면"],"59,134":["남면","광적면"],"59,135":["남면"],"60,129":["장흥면"],"60,130":["장흥면"],"60,131":["백석읍","장흥면","어둔동","유양동"],"60,132":["백석읍","광적면","유양동","은현면","산북동","덕계동"],"60,133":["은현면","남면","광적면"],"60,134":["남면","은현면"],"60,135":["남면","은현면"],"61,131":["마전동","남방동","광사동","유양동","만송동","어둔동"],"61,132":["덕계동","산북동","광사동","고암동","고읍동","유양동","회정동","옥정동","마전동","백석읍","은현면","덕정동","만송동"],"61,133":["은현면","봉양동","덕정동","회정동","고암동","회암동","덕계동","옥정동"],"61,134":["은현면"],"62,131":["만송동","광사동"],"62,132":["삼숭동","옥정동","율정동","만송동","광사동","고읍동"],"62,133":["회암동","봉양동","율정동","옥정동","고암동"]},"GAPYEONG":{"65,131":["상면"],"65,132":["상면"],"65,133":["상면","조종면"],"66,129":["청평면"],"66,130":["청평면","상면"],"66,131":["상면"],"66,132":["상면","조종면"],"66,133":["조종면","상면"],"66,134":["조종면"],"66,135":["조종면"],"67,129":["청평면","설악면"],"67,130":["청평면","설악면","상면"],"67,131":["상면","청평면"],"67,132":["조종면","상면","가평읍","청평면"],"67,133":["조종면","가평읍"],"67,134":["조종면","가평읍","북면"],"67,135":["북면","조종면"],"67,136":["북면"],"67,137":["북면"],"68,127":["설악면"],"68,128":["설악면"],"68,129":["설악면","청평면"],"68,130":["청평면","설악면","가평읍"],"68,131":["청평면","가평읍"],"68,132":["가평읍","청평면"],"68,133":["가평읍"],"68,134":["북면","가평읍"],"68,135":["북면"],"68,136":["북면"],"68,137":["북면"],"69,127":["설악면"],"69,128":["설악면"],"69,129":["설악면"],"69,130":["설악면","청평면","가평읍"],"69,131":["가평읍","청평면"],"69,132":["가평읍","청평면"],"69,133":["가평읍","북면"],"69,134":["북면","가평읍"],"69,135":["북면"],"69,136":["북면"],"70,127":["설악면"],"70,128":["설악면"],"70,129":["설악면"],"70,130":["설악면"],"70,133":["가평읍"],"70,134":["북면","가평읍"],"70,135":["북면"],"70,136":["북면"],"71,134":["북면","가평읍"],"71,135":["북면"]},"YANGPYEONG":{"65,126":["양서면"],"66,126":["양서면"],"66,127":["양서면","서종면"],"66,128":["서종면"],"67,124":["강하면"],"67,125":["강하면","양서면"],"67,126":["양서면","강하면"],"67,127":["서종면","양서면"],"67,128":["서종면"],"67,129":["서종면"],"68,124":["강상면","강하면"],"68,125":["강상면","강하면","양평읍","옥천면"],"68,126":["옥천면","양서면","양평읍","강하면","강상면"],"68,127":["옥천면","서종면","양서면"],"68,128":["서종면","옥천면"],"68,129":["서종면"],"69,124":["개군면","강상면","양평읍"],"69,125":["양평읍","강상면","개군면"],"69,126":["양평읍","옥천면","용문면"],"69,127":["옥천면","용문면"],"70,123":["개군면"],"70,124":["개군면","지평면","용문면"],"70,125":["용문면","양평읍","개군면"],"70,126":["용문면","양평읍"],"70,127":["용문면","단월면","옥천면"],"70,128":["단월면"],"70,129":["단월면"],"71,123":["지평면"],"71,124":["지평면","용문면"],"71,125":["지평면","용문면","단월면"],"71,126":["용문면","단월면","지평면"],"71,127":["단월면","용문면"],"71,128":["단월면"],"71,129":["단월면"],"72,123":["양동면","지평면"],"72,124":["지평면","양동면"],"72,125":["양동면","지평면","단월면"],"72,126":["단월면","청운면","양동면"],"72,127":["단월면","청운면"],"72,128":["단월면"],"73,123":["양동면"],"73,124":["양동면"],"73,125":["양동면"],"73,126":["청운면","양동면"],"73,127":["청운면"],"74,123":["양동면"],"74,124":["양동면"],"74,125":["양동면"],"74,126":["청운면"],"74,127":["청운면"],"75,126":["청운면"],"75,127":["청운면"]},"HONGCHEON":{"69,128":["서면"],"69,129":["서면"],"70,128":["서면"],"70,129":["서면"],"70,130":["서면"],"71,128":["서면"],"71,129":["서면"],"71,130":["서면"],"72,127":["남면"],"72,128":["서면","남면"],"72,129":["서면","북방면","남면"],"72,130":["서면","북방면"],"72,131":["북방면"],"73,127":["남면"],"73,128":["남면","서면"],"73,129":["남면","북방면","서면"],"73,130":["북방면","남면","서면"],"73,131":["북방면"],"74,127":["남면"],"74,128":["남면","홍천읍"],"74,129":["홍천읍","남면","북방면"],"74,130":["북방면","홍천읍","남면"],"74,131":["북방면"],"74,132":["북방면"],"74,133":["북방면"],"75,127":["남면"],"75,128":["홍천읍","남면"],"75,129":["홍천읍","북방면","영귀미면"],"75,130":["북방면","홍천읍"],"75,131":["북방면","홍천읍","화촌면"],"75,132":["북방면","화촌면"],"75,133":["화촌면","북방면"],"76,127":["남면"],"76,128":["영귀미면","홍천읍","남면"],"76,129":["영귀미면","홍천읍"],"76,130":["홍천읍","영귀미면","화촌면"],"76,131":["화촌면","홍천읍","북방면"],"76,132":["화촌면"],"76,133":["화촌면"],"76,134":["화촌면","두촌면"],"77,128":["영귀미면"],"77,129":["영귀미면"],"77,130":["영귀미면","화촌면","홍천읍"],"77,131":["화촌면"],"77,132":["화촌면","두촌면","내촌면"],"77,133":["두촌면","화촌면"],"77,134":["두촌면","화촌면"],"77,135":["두촌면"],"78,128":["영귀미면"],"78,129":["영귀미면"],"78,130":["화촌면","영귀미면"],"78,131":["화촌면","내촌면"],"78,132":["내촌면","화촌면","두촌면"],"78,133":["두촌면","내촌면"],"78,134":["두촌면"],"78,135":["두촌면"],"79,129":["영귀미면","서석면"],"79,130":["화촌면","서석면","영귀미면"],"79,131":["화촌면","내촌면","서석면"],"79,132":["내촌면","화촌면"],"79,133":["내촌면","두촌면"],"79,134":["두촌면","내촌면"],"80,129":["서석면"],"80,130":["서석면"],"80,131":["서석면","내촌면"],"80,132":["내촌면","서석면"],"80,133":["내촌면","서석면"],"80,134":["내촌면","두촌면"],"81,128":["서석면"],"81,129":["서석면"],"81,130":["서석면"],"81,131":["서석면","내면"],"81,132":["서석면","내면"],"81,133":["내면","서석면"],"82,128":["서석면"],"82,129":["서석면"],"82,130":["서석면"],"82,131":["서석면","내면"],"82,132":["내면"],"82,133":["내면"],"82,134":["내면"],"83,130":["내면","서석면"],"83,131":["내면","서석면"],"83,132":["내면"],"83,133":["내면"],"84,130":["내면"],"84,131":["내면"],"84,132":["내면"],"84,133":["내면"],"84,134":["내면"],"85,130":["내면"],"85,131":["내면"],"85,132":["내면"],"85,133":["내면"],"85,134":["내면"],"86,131":["내면"],"86,132":["내면"],"86,133":["내면"],"86,134":["내면"],"87,132":["내면"],"87,133":["내면"],"87,134":["내면"]},"YEOJU":{"67,123":["산북면"],"67,124":["산북면"],"68,122":["금사면"],"68,123":["산북면"],"68,124":["산북면"],"69,118":["가남읍"],"69,119":["가남읍"],"69,120":["가남읍"],"69,121":["세종대왕면"],"69,122":["흥천면"],"69,123":["금사면"],"69,124":["금사면"],"70,118":["가남읍"],"70,119":["가남읍"],"70,120":["가남읍"],"70,121":["세종대왕면"],"70,122":["흥천면"],"70,123":["대신면"],"70,124":["대신면"],"71,118":["가남읍"],"71,119":["가남읍"],"71,120":["연라동"],"71,121":["세종대왕면"],"71,122":["대신면"],"71,123":["대신면"],"71,124":["대신면"],"72,118":["점동면"],"72,119":["점동면"],"72,120":["우만동"],"72,121":["강천면"],"72,122":["북내면"],"72,123":["북내면"],"72,124":["북내면"],"73,118":["점동면"],"73,119":["점동면"],"73,120":["강천면"],"73,121":["강천면"],"73,122":["북내면"],"73,123":["강천면"],"74,121":["강천면"]},"NAMYANGJU":{"62,128":["별내동"],"62,129":["별내동"],"62,130":["별내면"],"62,131":["별내면"],"63,127":["수석동"],"63,128":["다산동"],"63,129":["진건읍"],"63,130":["진접읍"],"63,131":["진접읍"],"64,126":["와부읍"],"64,127":["와부읍"],"64,128":["와부읍"],"64,129":["진건읍"],"64,130":["진접읍"],"64,131":["진접읍"],"65,125":["조안면"],"65,126":["조안면"],"65,127":["조안면"],"65,128":["와부읍"],"65,129":["화도읍"],"65,130":["수동면"],"65,131":["수동면"],"66,126":["조안면"],"66,127":["조안면"],"66,128":["화도읍"],"66,129":["화도읍"],"66,130":["수동면"],"66,131":["수동면"],"67,128":["화도읍"],"67,129":["화도읍"],"67,130":["수동면"]},"SEONGNAM":{"61,122":["분당구 대장동"],"61,123":["분당구 운중동"],"61,124":["수정구 상적동"],"62,122":["분당구 금곡동"],"62,123":["분당구 백현동"],"62,124":["수정구 고등동"],"62,125":["수정구 복정동"],"63,122":["분당구 분당동"],"63,123":["분당구 율동"],"63,124":["중원구 상대원동"],"63,125":["수정구 창곡동"],"64,124":["중원구 상대원동"]},"YONGIN":{"61,119":["기흥구 농서동"],"61,120":["기흥구 영덕동"],"61,121":["수지구 성복동"],"61,122":["수지구 고기동"],"61,123":["수지구 고기동"],"62,116":["처인구 남사읍"],"62,117":["처인구 남사읍"],"62,118":["처인구 남사읍"],"62,119":["기흥구 고매동"],"62,120":["기흥구 하갈동"],"62,121":["기흥구 보정동"],"62,122":["수지구 동천동"],"63,116":["처인구 남사읍"],"63,117":["처인구 남사읍"],"63,118":["처인구 남사읍"],"63,119":["처인구 이동읍"],"63,120":["기흥구 중동"],"63,121":["기흥구 청덕동"],"63,122":["처인구 모현읍"],"64,116":["처인구 이동읍"],"64,117":["처인구 이동읍"],"64,118":["처인구 이동읍"],"64,119":["처인구 이동읍"],"64,120":["처인구 유방동"],"64,121":["처인구 포곡읍"],"64,122":["처인구 모현읍"],"65,117":["처인구 이동읍"],"65,118":["처인구 원삼면"],"65,119":["처인구 양지읍"],"65,120":["처인구 양지읍"],"65,121":["처인구 포곡읍"],"65,122":["처인구 모현읍"],"66,117":["처인구 원삼면"],"66,118":["처인구 원삼면"],"66,119":["처인구 원삼면"],"66,120":["처인구 양지읍"],"67,116":["처인구 백암면"],"67,117":["처인구 백암면"],"67,118":["처인구 백암면"],"67,119":["처인구 백암면"],"68,116":["처인구 백암면"],"68,117":["처인구 백암면"],"68,118":["처인구 백암면"]},"GURI":{"62,127":["아천동"],"62,128":["갈매동"],"63,127":["토평동"],"63,128":["인창동"]},"POCHEON":{"62,131":["소흘읍"],"62,132":["소흘읍"],"62,133":["동교동"],"62,134":["신북면"],"62,135":["신북면"],"62,136":["신북면"],"62,137":["창수면"],"62,138":["창수면"],"63,131":["소흘읍"],"63,132":["소흘읍"],"63,133":["선단동"],"63,134":["신읍동"],"63,135":["신북면"],"63,136":["창수면"],"63,137":["창수면"],"63,138":["관인면"],"63,139":["관인면"],"63,140":["관인면"],"64,131":["내촌면"],"64,132":["내촌면"],"64,133":["군내면"],"64,134":["군내면"],"64,135":["신북면"],"64,136":["영중면"],"64,137":["영중면"],"64,138":["영북면"],"64,139":["관인면"],"64,140":["관인면"],"65,131":["내촌면"],"65,132":["내촌면"],"65,133":["화현면"],"65,134":["화현면"],"65,135":["일동면"],"65,136":["일동면"],"65,137":["영북면"],"65,138":["영북면"],"65,139":["영북면"],"65,140":["관인면"],"66,133":["화현면"],"66,134":["화현면"],"66,135":["일동면"],"66,136":["일동면"],"66,137":["이동면"],"66,138":["영북면"],"66,139":["이동면"],"67,135":["일동면"],"67,136":["이동면"],"67,137":["이동면"],"67,138":["이동면"],"67,139":["이동면"],"68,137":["이동면"],"68,138":["이동면"],"68,139":["이동면"]},"SEJONG":{"63,104":["장군면"],"63,106":["전의면"],"63,107":["전의면"],"63,108":["소정면"],"63,109":["소정면"],"64,102":["장군면"],"64,103":["장군면"],"64,104":["장군면"],"64,105":["장군면"],"64,106":["연서면"],"64,107":["전동면"],"64,108":["전의면"],"64,109":["소정면"],"65,102":["금남면"],"65,103":["세종동"],"65,104":["도담동"],"65,105":["연서면"],"65,106":["연서면"],"65,107":["전동면"],"65,108":["전동면"],"66,102":["금남면"],"66,103":["금남면"],"66,104":["세종동"],"66,105":["연동면"],"66,106":["조치원읍"],"66,107":["전동면"],"66,108":["전동면"],"67,102":["금남면"],"67,103":["금남면"],"67,104":["부강면"],"67,105":["부강면"],"68,104":["부강면"],"68,105":["부강면"]},"GYEONGSAN":{"90,88":["남천면"],"90,89":["남천면"],"91,87":["남천면"],"91,88":["남천면"],"91,89":["남천면"],"91,90":["중방동"],"91,92":["하양읍"],"91,93":["와촌면"],"92,87":["남천면"],"92,88":["남천면"],"92,89":["점촌동"],"92,90":["압량읍"],"92,91":["하양읍"],"92,92":["하양읍"],"92,93":["와촌면"],"93,88":["남산면"],"93,89":["남산면"],"93,90":["진량읍"],"93,91":["진량읍"],"93,92":["하양읍"],"93,93":["와촌면"],"94,88":["용성면"],"94,89":["용성면"],"94,90":["용성면"],"94,91":["진량읍"],"95,88":["용성면"],"95,89":["용성면"],"95,90":["용성면"]}};
+function areaCellName(region,cell){
+ const key=`${cell.x},${cell.y}`;
+ return (areaPlaceNames[region.id]?.[key] || region.map?.places?.[key])?.join('·') || `예보 구역 ${key}`;
+}
+const areaMapLabels={"ICHEON":{"width":309,"labels":[["장호원읍",70.0,-118.0,70.0,-118.0],["마장면",66.0,-120.0,66.0,-120.0],["부발읍",69.0,-120.0,69.0,-120.0],["율면",70.0,-116.0,70.0,-116.0],["설성면",69.0,-117.0,69.0,-117.0],["신둔면",67.0,-121.0,67.0,-121.0],["호법면",68.0,-119.0,68.0,-119.0],["모가면",67.0,-118.0,67.0,-118.0],["백사면",68.0,-122.0,68.0,-122.0],["대월면",69.0,-119.0,69.0,-119.0]]},"YANGJU":{"width":260,"labels":[["남면",59.0,-134.0,59.0,-134.0],["장흥면",59.0,-129.0,59.0,-129.0],["광적면",59.0,-132.0,59.0,-132.0],["백석읍",60.0,-131.0,60.0,-131.0],["은현면",61.0,-133.0,61.0,-133.0],["덕계동",61.0,-132.0,61.0,-132.0],["마전동",61.0,-131.0,61.0,-131.0],["만송동",62.0,-131.0,62.0,-131.0],["삼숭동",62.0,-132.0,62.0,-132.0],["회암동",62.0,-133.0,62.0,-133.0]]},"GAPYEONG":{"width":303,"labels":[["북면",68.352,-135.3748,68.352,-135.3748],["조종면",66.3269,-133.3631,66.3269,-133.3631],["가평읍",68.2587,-132.056,68.2587,-132.056],["상면",65.6151,-131.8433,65.6151,-131.8433],["청평면",67.4921,-130.2986,67.4921,-130.2986],["설악면",68.512,-128.6531,68.512,-128.6531]]},"YANGPYEONG":{"width":490,"labels":[["서종면",67.186,-127.8088,67.186,-127.8088],["단월면",71.5338,-126.9732,71.5338,-126.9732],["청운면",73.3767,-126.5309,73.3767,-126.5309],["옥천면",68.5751,-126.515,68.5751,-126.515],["양서면",66.6279,-126.242,66.6279,-126.242],["용문면",70.3009,-125.7378,70.3009,-125.7378],["양평읍",69.0799,-125.2671,69.0799,-125.2671],["강상면",68.3325,-124.6135,68.3325,-124.6135],["강하면",67.3879,-124.5995,67.3879,-124.5995],["지평면",71.5414,-124.4564,71.5414,-124.4564],["양동면",73.1611,-124.2391,73.1611,-124.2391],["개군면",69.655,-124.0909,69.655,-124.0909]]},"HONGCHEON":{"width":490,"labels":[["두촌면",77.7814,-133.4973,77.7814,-133.4973],["내촌면",79.0238,-132.4637,79.0238,-132.4637],["내면",83.7565,-132.0491,83.7565,-132.0491],["화촌면",76.4303,-131.7135,76.4303,-131.7135],["북방면",75.104,-130.9201,75.104,-130.9201],["서석면",81.0757,-130.6292,81.0757,-130.6292],["홍천읍",74.7897,-129.2683,74.7897,-129.2683],["서면",70.9894,-129.0569,70.9894,-129.0569],["영귀미면",77.336,-129.0522,77.336,-129.0522],["남면",73.222,-128.1847,73.222,-128.1847]]},"GURI":{"width":240,"labels":[["갈매동",62.0,-128.0,62.0,-128.0],["아천동",62.0,-127.0,62.0,-127.0],["인창동",63.0,-128.0,63.0,-128.0],["토평동",63.0,-127.0,63.0,-127.0]]},"GYEONGSAN":{"width":330,"labels":[["남천면",91.0,-88.0,91.0,-88.0],["용성면",94.0,-89.0,94.0,-89.0],["하양읍",92.0,-92.0,92.0,-92.0],["와촌면",92.0,-93.0,92.0,-93.0],["진량읍",93.0,-91.0,93.0,-91.0],["남산면",93.0,-88.0,93.0,-88.0],["압량읍",92.0,-90.0,92.0,-90.0],["점촌동",92.0,-89.0,92.0,-89.0],["중방동",91.0,-90.0,91.0,-90.0]]},"NAMYANGJU":{"width":340,"labels":[["수동면",66.0,-130.0,66.0,-130.0],["조안면",65.0,-126.0,65.0,-126.0],["화도읍",66.0,-129.0,66.0,-129.0],["와부읍",64.0,-127.0,64.0,-127.0],["진접읍",63.0,-130.0,63.0,-130.0],["별내면",62.0,-130.0,62.0,-130.0],["진건읍",63.0,-129.0,63.0,-129.0],["별내동",62.0,-128.0,62.0,-128.0],["다산동",63.0,-128.0,63.0,-128.0],["수석동",63.0,-127.0,63.0,-127.0]]},"POCHEON":{"width":320,"labels":[["이동면",67.0,-138.0,67.0,-138.0],["관인면",64.0,-139.0,64.0,-139.0],["신북면",63.0,-135.0,63.0,-135.0],["영북면",65.0,-138.0,65.0,-138.0],["일동면",66.0,-135.0,66.0,-135.0],["내촌면",64.0,-131.0,64.0,-131.0],["소흘읍",62.0,-131.0,62.0,-131.0],["창수면",62.0,-137.0,62.0,-137.0],["화현면",65.0,-133.0,65.0,-133.0],["군내면",64.0,-133.0,64.0,-133.0],["영중면",64.0,-136.0,64.0,-136.0],["동교동",62.0,-133.0,62.0,-133.0],["선단동",63.0,-133.0,63.0,-133.0],["신읍동",63.0,-134.0,63.0,-134.0]]},"SEJONG":{"width":320,"labels":[["금남면",66.0,-102.0,66.0,-102.0],["장군면",64.0,-104.0,64.0,-104.0],["전동면",65.0,-107.0,65.0,-107.0],["부강면",67.0,-104.0,67.0,-104.0],["소정면",63.0,-109.0,63.0,-109.0],["연서면",65.0,-106.0,65.0,-106.0],["전의면",63.0,-107.0,63.0,-107.0],["연동면",66.0,-105.0,66.0,-105.0],["조치원읍",66.0,-106.0,66.0,-106.0],["세종동",65.0,-103.0,65.0,-103.0],["도담동",65.0,-104.0,65.0,-104.0]]},"SEONGNAM":{"width":320,"labels":[["상대원동",63.0,-124.0,63.0,-124.0],["고등동",62.0,-124.0,62.0,-124.0],["금곡동",62.0,-122.0,62.0,-122.0],["대장동",61.0,-122.0,61.0,-122.0],["백현동",62.0,-123.0,62.0,-123.0],["복정동",62.0,-125.0,62.0,-125.0],["분당동",63.0,-122.0,63.0,-122.0],["상적동",61.0,-124.0,61.0,-124.0],["운중동",61.0,-123.0,61.0,-123.0],["율동",63.0,-123.0,63.0,-123.0],["창곡동",63.0,-125.0,63.0,-125.0]]},"YEOJU":{"width":360,"labels":[["가남읍",70.0,-119.0,70.0,-119.0],["강천면",73.0,-121.0,73.0,-121.0],["대신면",71.0,-123.0,71.0,-123.0],["북내면",72.0,-123.0,72.0,-123.0],["산북면",67.0,-123.0,67.0,-123.0],["점동면",72.0,-118.0,72.0,-118.0],["금사면",69.0,-123.0,69.0,-123.0],["세종대왕면",70.0,-121.0,70.0,-121.0],["흥천면",69.0,-122.0,69.0,-122.0],["연라동",71.0,-120.0,71.0,-120.0],["우만동",72.0,-120.0,72.0,-120.0]]},"YONGIN":{"width":380,"labels":[["백암면",67.0,-117.0,67.0,-117.0],["남사읍",62.0,-117.0,62.0,-117.0],["이동읍",64.0,-118.0,64.0,-118.0],["원삼면",66.0,-118.0,66.0,-118.0],["모현읍",64.0,-122.0,64.0,-122.0],["양지읍",65.0,-120.0,65.0,-120.0],["포곡읍",64.0,-121.0,64.0,-121.0],["고기동",61.0,-122.0,61.0,-122.0],["고매동",62.0,-119.0,62.0,-119.0],["농서동",61.0,-119.0,61.0,-119.0],["동천동",62.0,-122.0,62.0,-122.0],["보정동",62.0,-121.0,62.0,-121.0],["성복동",61.0,-121.0,61.0,-121.0],["영덕동",61.0,-120.0,61.0,-120.0],["유방동",64.0,-120.0,64.0,-120.0],["중동",63.0,-120.0,63.0,-120.0],["청덕동",63.0,-121.0,63.0,-121.0],["하갈동",62.0,-120.0,62.0,-120.0]]}};
+let areaMapZoom=false;
+function warningScope(region,stale,compact=false){
+ const entries=(region.official_targets||[]).map(text=>{
+  const parts=text.match(/^(.+?) (\S+?)(주의보|경보)$/);
+  if(!parts)return {text};
+  const [,area,kind,level]=parts;
+  const whole=[region.name,region.name+'시',region.name+'군'].includes(area);
+  const zone=area.match(/(산지|평지)$/)?.[1];
+  const base=whole&&area===region.name&&region.id==='HONGCHEON'?'홍천군':area;
+  return {text:whole?base+' 전역 '+kind+level:text,kind,level,zone,whole};
+ });
+ return entries.map(({text,kind,zone})=>{
+  const other=zone==='산지'?'평지':'산지';
+  const both=zone&&entries.some(e=>e.kind===kind&&(e.whole||e.zone===other));
+  const suffix=zone&&!both?' ('+other+' 제외)':'';
+  return text+(compact?'':stale?' · 마지막 확인, 갱신 필요':' 발효 중')+suffix;
+ }).join(' · ');
+}
+function groupedWarningHtml(areas,stale){
+ const fullSubs={YANGPYEONG:['동부','서부'],YEOJU:['동남부','서부'],YONGIN:['남부','동북부','서북부'],HONGCHEON:['산지','평지']};
+ const groups=new Map();
+ for(const region of areas.filter(a=>a.official_rank)){
+  for(const text of region.official_targets||[]){
+   const parts=text.match(/^(.+?) (\S+?)(주의보|경보)$/);
+   const label=parts?parts[2]+parts[3]:text;
+   const level=parts&&parts[3]==='경보'?3:2;
+   const area=parts?parts[1]:region.name;
+   const whole=!parts||[region.name,region.name+'시',region.name+'군'].includes(area);
+   let sub='';
+   if(!whole)sub=area.replace(new RegExp('^'+region.name+'(시|군)?'),'').trim();
+   if(!groups.has(label))groups.set(label,{label,level,regions:new Map()});
+   const rm=groups.get(label).regions;
+   if(!rm.has(region.id))rm.set(region.id,{name:region.name,whole:false,subs:new Set()});
+   const entry=rm.get(region.id);
+   if(whole)entry.whole=true;
+   else if(sub)entry.subs.add(sub);
+  }
+ }
+ if(!groups.size)return '';
+ const sorted=[...groups.values()].sort((a,b)=>b.level-a.level||a.label.localeCompare(b.label,'ko'));
+ const rows=sorted.map(({label,level,regions})=>{
+  const names=[...regions.entries()].map(([id,{name,whole,subs}])=>{
+   if(whole||!subs.size)return name;
+   const needed=fullSubs[id];
+   if(needed&&needed.every(s=>subs.has(s)))return name;
+   return name+'('+[...subs].sort((a,b)=>a.localeCompare(b,'ko')).join('·')+')';
+  }).sort((a,b)=>a.localeCompare(b,'ko'));
+  const formatted=names.map(n=>E(n).replace(/(\([^)]+\))/g,'<span class="paren-sm">$1</span>')).join(', ');
+  return `<div class="warning-group-line"><b class="warn-tag" data-level="${level}">${E(label)}</b><span>${formatted}</span></div>`;
+ }).join('');
+ const head=stale?'<div class="warning-group-head">[공식특보 · 갱신 필요]</div>':'';
+ return `<div class="warning-group-list">${head}${rows}</div>`;
+}
+function groupedPrelimHtml(areas){
+ const fullSubs={YANGPYEONG:['동부','서부'],YEOJU:['동남부','서부'],YONGIN:['남부','동북부','서북부'],HONGCHEON:['산지','평지']};
+ const groups=new Map();
+ for(const region of areas){
+  for(const text of region.preliminary||[]){
+   const parts=text.match(/^(.+?) (\S+?) 예비특보$/);
+   const label=parts?parts[2]+' 예비특보':'예비특보';
+   const area=parts?parts[1]:region.name;
+   const whole=!parts||[region.name,region.name+'시',region.name+'군'].includes(area);
+   const sub=whole?'':area.replace(new RegExp('^'+region.name+'(시|군)?'),'').trim();
+   if(!groups.has(label))groups.set(label,{label,regions:new Map()});
+   const rm=groups.get(label).regions;
+   if(!rm.has(region.id))rm.set(region.id,{name:region.name,whole:false,subs:new Set()});
+   const entry=rm.get(region.id);
+   if(whole)entry.whole=true;
+   else if(sub)entry.subs.add(sub);
+  }
+ }
+ if(!groups.size)return '';
+ const rows=[...groups.values()].sort((a,b)=>a.label.localeCompare(b.label,'ko')).map(({label,regions})=>{
+  const names=[...regions.entries()].map(([id,{name,whole,subs}])=>{
+   if(whole||!subs.size)return name;
+   const needed=fullSubs[id];
+   if(needed&&needed.every(s=>subs.has(s)))return name;
+   return name+'('+[...subs].sort((a,b)=>a.localeCompare(b,'ko')).join('·')+')';
+  }).sort((a,b)=>a.localeCompare(b,'ko'));
+  const formatted=names.map(n=>E(n).replace(/(\([^)]+\))/g,'<span class="paren-sm">$1</span>')).join(', ');
+  return `<div class="warning-group-line"><b class="warn-tag" data-level="prelim">${E(label)}</b><span>${formatted}</span></div>`;
+ }).join('');
+ return `<div class="warning-group-list">${rows}</div>`;
+}
+function zoneNote(r){
+ const warnings=[warningScope(r,state.official_warnings?.error),...(r.preliminary||[])].filter(Boolean).join(' / ');
+ const counts=[1,1.5,2,3].map(k=>gradeLabels[k]+' '+r.cells.filter(c=>c.rank===k).length);
+ counts.push('확인 필요 '+r.cells.filter(c=>c.limited||!c.rank).length);
+ return (warnings?'<div class="zone-note" style="border-color:'+areaColors[r.official_rank]+'">'+E(warnings)+'</div>':'')+'<p class="report-note">구역 최종 등급 · '+counts.join(' / ')+'</p>';
+}
+function areaGridMap(region){
+ const map=region.map;
+ if(!map)return '<p>이 지역의 지도 경계를 읽을 수 없습니다.</p>';
+ const outline=E(map.path),clip='area-outline-'+E(region.id);
+ const [left,top,width,height]=map.bounds;
+ const position=(x,y)=>`left:${(x-left)/width*100}%;top:${(y-top)/height*100}%`;
+ const activeTile=region.cells.find(c=>`${c.x},${c.y}`===areaCell);
+ const ordered=activeTile?[...region.cells.filter(c=>c!==activeTile),activeTile]:region.cells;
+ const tiles=ordered.map(c=>{
+  const key=`${c.x},${c.y}`,active=key===areaCell;
+  const label=`${areaCellName(region,c)} · 최종 ${gradeLabels[c.rank]}${c.causes.length?' · '+c.causes.map(n=>n==='대설'&&c.snow==='24시간 0cm'?'눈·비 신호':n).join('·'):''}`;
+  return `<rect x="${c.x-.5}" y="${-c.y-.5}" width="1" height="1" fill="${areaColors[c.rank]}" class="area-map-tile" data-area-cell="${key}" role="button" tabindex="0" aria-label="${E(label)}" aria-pressed="${active}"><title>${E(label)}</title></rect>`;
+ }).join('');
+ const layout=areaMapLabels[region.id]||{width:309,labels:(map.labels||[]).map(p=>[p.name,p.x,p.y,p.x,p.y])};
+ const labels=layout.labels.map(([name,,,x,y])=>`<span class="area-place-label" style="${position(x,y)}">${E(name)}</span>`).join('');
+ const lines=layout.labels.filter(([,x,y,tx,ty])=>x!==tx||y!==ty)
+  .map(([,x,y,tx,ty])=>`<line class="area-label-line" x1="${x}" y1="${y}" x2="${tx}" y2="${ty}"/>`).join('');
+ const mapWidth=Math.round(layout.width*(areaMapZoom?1.5:1));
+ return `<div class="area-map-scroll"><div class="area-map-frame" style="--map-ratio:${width}/${height};--map-width:${mapWidth}px"><svg viewBox="${map.bounds.join(' ')}" role="group" aria-label="${E(region.name)} 기상위험 지도"><defs><clipPath id="${clip}"><path d="${outline}" clip-rule="evenodd"/></clipPath></defs><g clip-path="url(#${clip})">${tiles}</g><path class="area-map-border" d="${outline}" fill="none" style="pointer-events:none;${region.whole_warning?`stroke:${areaColors[region.whole_warning]};stroke-width:4px;vector-effect:non-scaling-stroke`:''}"/><g aria-hidden="true">${lines}</g></svg><div>${labels}</div></div></div>`;
+}
+function areaCellDetail(region,hideRegion=false){
+ const cell=region.cells.find(c=>`${c.x},${c.y}`===areaCell);
+ if(!cell)return '';
+ const details=(cell.details||[]).map(v=>{
+  if(v.name==='강수형태')return '<span>'+E(v.value)+'</span>';
+  if(v.name==='대설'&&v.value==='24시간 0cm'&&cell.forecast_rank===1.5)
+   return '<span>눈 또는 진눈깨비 예보 · 24시간 예상 신적설 없음(0cm)</span>';
+  return E(v.name)+' · '+E(v.value);
+ }).join(' / ');
+ const limitations=(cell.limitations||[]).map(v=>`<span><b>${E(v.name)} 추가 확인 필요</b> · ${E(v.reason)}</span>`).join('');
+ const threshold=snowThresholdLabel(cell.snow_threshold);
+ const fRank=cell.forecast_rank??cell.rank;
+ const causeNames=[...new Set((cell.details||[]).filter(v=>v.name!=='강수형태').map(v=>v.name))];
+ const causePart=causeNames.length?causeNames.join('·'):'';
+ const tags=[causePart,cell.rank>fRank&&cell.rank>=2?'공식특보 반영':cell.intensity_rank>=2?(cell.intensity_rank===3?'경보 수치 예상':'주의보 수치 예상'):''].filter(Boolean);
+ const gradeText=gradeLabels[cell.rank]+(tags.length?`<span class="paren-sm">(${E(tags.join(' · '))})</span>`:'');
+ const detailLines=(cell.details||[]).map(v=>{
+  if(v.name==='강수형태')return '* '+E(v.value);
+  if(v.name==='대설'&&v.value==='24시간 0cm'&&cell.forecast_rank===1.5)
+   return '* 눈 또는 진눈깨비 예보 · 24시간 예상 신적설 없음(0cm)';
+  return '* '+E(v.value);
+ });
+ if(threshold)detailLines.push('* '+E(threshold));
+ for(const [k,v] of Object.entries(cell.near_alerts||{}))detailLines.push('* 초단기 '+E(k)+' '+gradeLabels[v]+' 수치 예상');
+ if(!detailLines.length)detailLines.push('* '+(!cell.received?'예보 미수신':'자체 기준 미도달'));
+ const bodyLines=detailLines.map(l=>`<div>${l}</div>`).join('');
+ const headHtml=hideRegion?`<div class="acd-head"><b>${E(areaCellName(region,cell))} : ${gradeText}</b><button type="button" class="rs-cctv-btn" data-cctv-region="${E(region.id)}@${cell.x},${cell.y}">CCTV 보기</button></div>`:`<b>${E(region.name)} ${E(areaCellName(region,cell))} : ${gradeText}</b>`;
+ return `<div class="area-cell-detail" data-rank="${cell.rank}">${headHtml}${bodyLines}${limitations}${region.whole_warning?`<div>* ${E(region.official_targets.join(" / "))}</div>`:""}</div>`;
+}
+function snowReadings(region){
+ return (state.snow_observations||[]).filter(v=>v.region===region&&Number.isFinite(v.depth))
+    .map(v=>({...v,age:Date.now()-Date.parse(v.observed)}))
+    .filter(v=>v.age>=-5*60000&&v.age<=24*60*60000).sort((a,b)=>a.age-b.age);
+}
+function snowComparison(region,forecast,selectedCell){
+ const readings=snowReadings(region);
+ const stations=new Map();
+ for(const reading of readings)if(!stations.has(reading.station))stations.set(reading.station,reading);
+ const latest=[...stations.values()];
+ const live=latest.filter(v=>v.age<=2*60*60000);
+ const list=latest.map(v=>{
+  const url=v.source==='city'?'https://www.weather.go.kr/w/weather/land/city-obs.do':'https://www.weather.go.kr/w/wnuri-fct/weather/warning.do';
+  return `<span><b>${E(v.depth.toFixed(1))} cm</b> · <a href="${url}" rel="noopener">${E(v.station)}</a>${v.age>2*60*60000?" · 이전 관측":""} · ${tm(v.observed)}</span>`;
+ }).join('');
+ return `<div class="weather-comparison snow-comparison"><div><b>현재 쌓인 눈 · 관측</b>${live.length?list:list?'<small>마지막 적설 관측</small>'+list:'<span>최근 24시간 적설 관측 자료 없음</span>'}</div><div><b>24시간 새로 쌓일 눈 · ${selectedCell?'선택 구역':'지역 최대'} 예보</b><span>${forecast?E(forecast.replace(/^24시간 /,'')):'예보 미확보'}</span></div></div>`;
+}
+function rainComparison(region,forecasts,selectedCell){
+ const observation=state.area_rain;
+ const rain=observation?.regions?.[region.id];
+ const showRain=rain?.received>0&&Number.isFinite(rain.minimum)&&Number.isFinite(rain.maximum)
+   &&Date.now()-Date.parse(rain.observed)<24*60*60*1000;
+ const earlier=showRain&&rain.observed!==observation.target;
+ const pending=!observation||observation.loading;
+ const measured=showRain
+   ?`<span><b>${rain.minimum.toFixed(1)}${rain.minimum===rain.maximum?'':'~'+rain.maximum.toFixed(1)} mm</b> · ${tm(rain.observed)}${earlier?' · 이전 관측':''}</span>`
+   :`<span>${pending?'강수 관측 수집 중':'이번 회차 강수 관측 없음'}</span>`;
+ const coverage=showRain&&rain.received<rain.total?`<small>관측 자료 ${rain.received}/${rain.total}개 구역</small>`:'';
+ const expected=[3,12].map(hours=>`<span>${forecasts?.[hours]?E(forecasts[hours]):hours+'시간 예보 미확보'}</span>`).join('');
+ return `<div class="weather-comparison"><div><b>최근 1시간 강수량 · 지역 관측</b>${measured}${coverage}</div><div><b>앞으로 내릴 비 · 누적 예보</b>${expected}${selectedCell?'<small>선택한 예보 구역</small>':''}</div></div>`;
+}
+function nearForecastPanel(region,outlookCycle){
+ const hub=state.hub_near_forecast;
+ const site=state.near_forecast;
+ const now=Date.now();
+ const step=60*60000;
+ const first=Math.ceil(now/step)*step;
+ const firstDay=forecastDay.format(first);
+ const valid=hours=>(hours||[]).filter(hour=>Date.parse(hour.time)>=first&&Date.parse(hour.time)<first+6*step);
+ const areaHours=valid(hub?.regions?.[region.id]);
+ const hasArea=areaHours.length>0&&now-Date.parse(hub.cycle)<60*60000;
+ const hours=hasArea?areaHours:valid(site?.sites?.[region.id]);
+ const cycle=hasArea?hub.cycle:(site?.site_cycles?.[region.id]||site?.cycle);
+ const types={0:'강수 없음',1:'비',2:'비·눈',3:'눈',5:'빗방울',6:'빗방울·눈날림',7:'눈날림'};
+ const rainText=value=>value==null?'미확보':Number.isFinite(Number(value))?Number(value)+' mm':E(value);
+ const hourByTime=new Map(hours.map(hour=>[Date.parse(hour.time),hour]));
+ const cards=[],rows=[];
+ for(let index=0;index<6;index++){
+  const time=first+index*step,hour=hourByTime.get(time);
+  const date=forecastDay.format(time);
+  const hourPart=forecastClock.formatToParts(time).find(part=>part.type==='hour').value;
+  const hourText=hourPart+'시';
+  const showDate=index===0||(hourPart==='00'&&date!==firstDay);
+  let label=types[hour?.precip]||'강수 미확인';
+  let precip=label;
+  let rain=[1,2,5,6].includes(hour?.precip),snow=[2,3,6,7].includes(hour?.precip);
+  let coverage='';
+  if(hasArea&&hour){
+   const wet=Object.entries(hour.types).filter(([code,count])=>types[code]&&code!=='0'&&count>0);
+   rain=wet.some(([code])=>[1,2,5,6].includes(Number(code)));
+   snow=wet.some(([code])=>[2,3,6,7].includes(Number(code)));
+   label=rain&&snow?'비·눈':snow?'눈':rain?'비':hour.coverage[0]===hour.total?'강수 없음':'강수 미확인';
+   if(wet.length===1)label=types[wet[0][0]];
+   precip=wet.map(([code,count])=>types[code]+' '+count+'개 구역').join(' · ')||label;
+   if(Math.min(...hour.coverage)<hour.total){
+    const [typeCount,rainCount,windCount]=hour.coverage;
+    coverage='';
+   }
+  }
+  const wind=Number.isFinite(hour?.wind)?E(hour.wind.toFixed(1))+' m/s':'미확보';
+  const icon=rain||snow?(rain?refIcon('rain'):'')+(snow?refIcon('snow'):''):label==='강수 없음'?refIcon('cloud'):'—';
+  const style=rain||snow?' is-wet':label==='강수 없음'?'':' is-missing';
+   const wetCount=hasArea&&hour?Math.min(hour.total||0,Object.entries(hour.types||{}).filter(([code,count])=>types[code]&&code!=='0'&&count>0).reduce((sum,[,count])=>sum+count,0)):0;
+   const ratioHtml=hasArea&&hour&&hour.total>0&&wetCount>0?` <span class="paren-sm" style="display:block;font-weight:400;opacity:.8">(${wetCount}/${hour.total})</span>`:'';
+   cards.push(`<li class="near-hour${style}" style="border-top:3px solid ${hour?.near_rank?areaColors[hour.near_rank]:snow?areaColors[1.5]:!hour?areaColors[0]:'transparent'}"><time datetime="${new Date(time).toISOString()}">${showDate?`<small>${E(date)}</small>`:''}${hourText}</time><span class="near-weather-icon" aria-hidden="true">${icon}</span><b>${E(label)}${ratioHtml}</b><span aria-label="풍속 ${wind}">${wind}</span></li>`);
+  if(hour)rows.push(`<tr><th scope="row">${tm(hour.time)}</th><td>${E(precip)}${coverage}</td><td>${rainText(hour.rain)}</td><td>${wind}</td></tr>`);
+ }
+ const hubStatus={
+  setup:'시군 전체 10분 갱신은 API허브 인증키 등록 후 시작됩니다.',
+  key_error:'API허브 인증키를 확인해 주세요.',
+  permission:'API허브에서 초단기예보 격자자료 활용 신청이 필요합니다.',
+  unavailable:'API허브 새 회차 재확인 중',
+  loading:'API허브 새 회차 수집 중',
+ };
+ const hint=hubStatus[hub?.status];
+ const scope=hasArea?'시군 전체 · 10분 갱신':'대표지점 · 시간별 갱신';
+ const buttons=MAP_POINTS.map(point=>`<button type="button" data-near-region="${point.id}" aria-pressed="${point.id===region.id}">${E(point.name)}</button>`).join('');
+ const outlookNote=outlookCycle?`${tm(outlookCycle)} 발표 · 시간대별 비·눈과 기준 이상 풍속 예보`:'';
+ return `<details class="area-disclosure near-forecast dash-fold" id="near-forecast-disclosure"><summary id="near-title"><span class="official-links-title">${officialLinkIcon('radar')}<span style="white-space:nowrap">초단기<span style="font-size:calc(1em - 2pt)">(6시간)</span> 기상예보<span style="font-size:calc(1em - 2pt)">(${hasArea?'시·군 전역':hours.length?'대표지점':'수신 대기'})</span></span></span></summary><div class="near-content">${rows.length?'':`<p class="report-note">(참고용 · 종합전망 관심 미반영)</p>`}${outlookNote?`<p class="report-note">${outlookNote}</p>`:''}<div class="near-regions" role="group" aria-label="초단기 감시 지역 선택">${buttons}</div>
+ <p class="near-meta">${E(region.name)} 최종 ${gradeLabels[visibleAreas(state.area_forecast).find(r=>r.id===region.id)?.rank??0]} · ${hours.length&&cycle?`${tm(cycle)} 발표 · ${scope}`:'초단기예보 수집 대기'}</p><ol class="near-grid" aria-label="${E(region.name)} 시간별 초단기예보">${cards.join('')}</ol>
+ <p class="near-wind-note">${refIcon('wind')}${hasArea?'풍속은 시간대별 시군 최대 예보값':'풍속은 시간대별 대표지점 예보값'}</p>${hint?`<p class="near-empty">${E(hint)}</p>`:''}
+ ${rows.length?`<details class="near-details" id="near-forecast-details"><summary><span class="report-note" style="float:right;margin:0 0 0 5px;line-height:inherit;white-space:nowrap">(참고용 · 종합전망 관심 미반영)</span>강수량·수집 구역 보기</summary><table aria-label="시간별 초단기예보 상세"><thead><tr><th scope="col">예보 시각</th><th scope="col">강수 형태</th><th scope="col">${hasArea?'최대 시간강수량':'1시간 강수량'}</th><th scope="col">${hasArea?'최대 풍속':'풍속'}</th></tr></thead><tbody>${rows.join('')}</tbody></table></details>`:''}</div></details>`;
+}
+function areaForecastPanel(){
+ const data=state.area_forecast;
+ const region=MAP_POINTS.find(point=>point.id===areaSelected)||MAP_POINTS[0];
+ let body='';
+ if(!data||data.policy!=='official24'||data.stale||(!data.loading&&!data.error&&(!data.regions?.length||Date.now()-Date.parse(data.updated)>45*60*1000||(!data.forecast_missing&&Date.now()-Date.parse(data.cycle)>4*3600000)))){
+  body='<p>최신 예보 자료 확인 중</p>';
+ }else if(data.loading){
+  body=`<p>${data.total}개 예보 칸의 자료를 수집 중입니다.</p>`;
+ }else if(data.error){
+  body=`<p>${E(data.error)}</p>`;
+ }else{
+  const selected=data.regions.find(r=>r.id===areaSelected)||data.regions[0];
+  const cell=selected.cells.find(c=>`${c.x},${c.y}`===areaCell);
+  const rows=data.regions.map(r=>`<tr><th scope="row"><button class="guide-toggle" type="button" data-area-region="${E(r.id)}" aria-pressed="${r.id===selected.id}">${E(r.name)}</button></th><td>${regionIcons(r,r,areaOverviewGrade(r))}</td><td>${r.received}/${r.total}</td><td>${r.high}</td><td>${r.watch}</td><td>${r.interest||0}</td><td>${r.limited}</td></tr>`).join('');
+  body=`<div class="area-grid-layout"><div class="area-table-scroll"><table aria-label="시군별 전체 격자 예보 판정"><thead><tr><th>지역</th><th>등급</th><th>수집 구역</th><th>위험</th><th>주의</th><th>관심</th><th>확인 필요*</th></tr></thead><tbody>${rows}</tbody></table></div><div class="area-grid-map"><div class="area-map-heading"><b>${E(selected.name)} 예보 지도</b><button type="button" id="area-map-zoom" class="guide-toggle" aria-pressed="${areaMapZoom}">${areaMapZoom?'지도 축소':'지도 확대'}</button></div>${zoneNote(selected)}${areaGridMap(selected)}</div></div><div aria-live="polite">${areaCellDetail(selected)}</div><p class="area-grid-summary">${E(areaGridSummary(selected))}</p>${combinedNote(selected)}${snowComparison(selected.id,cell?cell.snow:selected.snow_peak,cell)}${rainComparison(selected,cell?cell.rain:selected.rain_peaks,cell)}<div class="forecast-legend-heading"><button id="grade-guide-toggle" class="guide-toggle" type="button" aria-controls="grade-guide" aria-expanded="false">등급 뜻 보기</button></div>${gradeGuide()}<p class="report-note">채움 · 구역 최종 등급　<span style="border-bottom:3px solid #ff851b">주의보 테두리</span>　<span style="border-bottom:3px solid #c9242c">경보 테두리</span></p><ul class="area-grid-legend" aria-label="예보 지도 색상 범례">${[1,1.5,2,3,0].map(rank=>`<li><i style="background:${areaColors[rank]}" aria-hidden="true"></i>${rank===0?'추가 확인 필요':gradeLabels[rank]}</li>`).join('')}</ul><p class="report-note">${data.forecast_missing?"예보 미수신":tm(data.cycle)+" 발표"} · 수집된 구역 / 전체 구역 · 주의·위험은 발효 특보에만 적용합니다. 초단기는 주의보 이상 수치만 관심에 반영합니다. 부분 특보는 대상 명칭으로 표시합니다.<br>* 확인 필요에는 일부 항목 자료가 부족한 위험·주의 칸도 포함됩니다.</p>`;
+ }
+ return `<details id="area-disclosure" class="area-disclosure"><summary><span class="report-note">행정구역별 최종 등급과 판정 근거</span><span class="guide-toggle">전체 지역 비교표</span></summary><div class="panel area-forecast"><p class="area-grid-intro">주의·위험 구역을 누르면 해당 읍·면·동과 판단 근거가 나옵니다. 여러 읍·면·동에 걸친 구역은 이름을 함께 표시합니다.</p>${body}${!data?.regions?rainComparison(region,null,null):''}<p class="report-note"> <a href="https://github.com/KnellBalm/kr-admin-geojson" rel="noopener">행정구역 경계 출처</a></p></div></details>`;
+}
+function visibleAreas(data){
+ if(!data?.regions)return [];
+ if(data.policy==='official24'&&!data.stale&&(data.forecast_missing||Date.now()-Date.parse(data.cycle)<=4*3600000)&&Date.now()-Date.parse(data.updated)<=45*60*1000)return data.regions;
+ return data.regions.map(a=>({...a,rank:a.official_rank||0,check_required:true,basis:'예보 만료 · 특보 재확인 필요',hazards:Object.fromEntries(Object.entries(a.hazards||{}).map(([key,v])=>[key,{...v,rank:v.official_rank||0,forecast_rank:0,intensity_rank:0,near_rank:0,check_required:true}])),outlook_hours:[],risk_windows:[],advance:[],preliminary:[],cold_mornings:{},near_rank:0}));
+}
+function risk(rs){const data=state.area_forecast;const areas=visibleAreas(data);const checks=new Map();return `${officialWarningPanel()}${reportOverview(rs,areas,checks)}${overallPanel(areas,data,checks)}${forecastOutlook(data,areas)}${officialWeatherLinks()}`;}
+
+const forecastClock=new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',hour:'2-digit',hourCycle:'h23'});
+const forecastDay=new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'numeric',day:'numeric'});
+function forecastAmount(value){
+ return String(value??'—').replace(/^<([0-9.]+)/,'$1미만');
+}
+function outlookNotices(areas){
+ const stale=state.official_warnings?.error;
+ const targets=areas.map(a=>warningScope(a,stale,true)).filter(Boolean);
+ const blocks=[];
+ if(targets.length)blocks.push('<div class="matrix-extra official-summary"><b>'+(stale?'마지막 확인 특보 · 갱신 필요':'발효 특보')+'</b><span>'+E(targets.join(' / '))+'</span></div>');
+ const days=new Map();
+ for(const a of areas){
+  const daily=a.cold_mornings||{};
+  const add=(date,rank,low)=>{
+   if(!days.has(date))days.set(date,[]);
+   const temp=Number.isFinite(low)?' '+String(low).replace('-','−')+'℃':'';
+   days.get(date).push({label:a.name+temp,rank});
+  };
+  if(a.cold_mornings){
+   for(const [date,v] of Object.entries(daily))add(date,v.rank,v.low);
+  }else{
+   for(const w of a.risk_windows||[])for(const d of w.dates||[])add(d,w.level+1,null);
+  }
+ }
+ for(const date of [...days.keys()].sort()){
+  const entries=days.get(date),[,month,day]=date.split('-');
+  const rank=Math.max(...entries.map(x=>x.rank));
+  const text=entries.map(x=>x.label+(x.rank===rank&&entries.every(v=>v.rank===rank)?'':' '+gradeLabels[x.rank])).join(' · ');
+  const grade=entries.every(v=>v.rank===rank)?' · '+gradeLabels[rank]:'';
+  blocks.push(`<div class="matrix-extra cold-summary" data-rank="${rank}"><b>자체분석 · 한파 가능성 (${+month}월 ${+day}일 아침)${grade}</b><span>${E(text)}</span></div>`);
+ }
+ return blocks.join('');
+}
+function forecastOutlook(data,areas){
+ let peak=0; const maxOfficial=Math.max(0,...areas.map(a=>a.official_rank||0)); const heading=()=>{const dp=peak>1.5?Math.min(peak,Math.max(1.5,maxOfficial)):peak;return `<summary class="outlook-heading" id="outlook-title"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></svg><span style="white-space:nowrap">단기<span style="font-size:calc(1em - 2pt)">(24시간)</span> 기상예보<span style="font-size:calc(1em - 2pt)">(시·군 전역)</span></span></span>${dp>1?'<b class="fold-grade" data-rank="'+dp+'">'+gradeLabels[dp]+'</b>':''}</summary>`;};
+ const nearRegion=MAP_POINTS.find(point=>point.id===areaSelected)||MAP_POINTS[0];
+ const ready=Boolean(data&&areas.length&&areas.every(area=>area.outlook_hours?.length===24));
+ const details=nearForecastPanel(nearRegion,ready?data.cycle:null);
+ if(!ready)return `<details class="forecast-outlook dash-fold" id="hourly-fold">${heading()}<div class="outlook-body"><p>시군 전체 예보 확인 중</p></div></details>`;
+ const hour=60*60*1000;
+ const start=Math.floor(Date.parse(data.window_start||data.updated)/hour)*hour;
+ const slots=Array.from({length:4},(_,i)=>start+i*6*hour);
+ const fmt=t=>forecastClock.formatToParts(t).find(p=>p.type==='hour').value;
+ const dates=t=>forecastDay.format(t).replace(/\s/g,'');
+ const labels=slots.map(t=>'<th scope="col"><small>'+dates(t).replace(/\.$/,'')+'</small>'+fmt(t)+'–'+fmt(t+6*hour)+'시</th>').join('');
+ const rows=areas.map(a=>{
+  const cells=slots.map((t,i)=>{
+   const hours=a.outlook_hours.slice(i*6,i*6+6);
+   const gap=hours.length!==6||hours.some(h=>h.limited||h.rank===0)||data.unverified;
+   const high=Math.max(0,...hours.map(h=>h.intensity_rank??h.rank??(h.wind?3:h.snow?1.5:1)));
+   const off=a.official_rank||0; const ot=a.official_targets||[]; const warnMatch=off>=2&&((ot.some(w=>w.includes('대설'))&&hours.some(h=>h.snow))||(ot.some(w=>w.includes('호우'))&&hours.some(h=>h.rain))||(ot.some(w=>w.includes('강풍'))&&hours.some(h=>h.wind))||(ot.some(w=>w.includes('한파'))&&hours.some(h=>h.cold))); const rawRank=high>1?high:gap?0:high; const rank=warnMatch?off:rawRank>1.5?Math.min(rawRank,Math.max(1.5,off)):rawRank; peak=Math.max(peak,rank);
+   const signals=[['snow','눈'],['rain','비'],['wind','강풍'],['cold','한파']].filter(([key])=>hours.some(h=>h[key]));
+   const types=signals.map(v=>v[1]).join('·');
+   const q=a.amounts_6h?.[i];
+   const snow=forecastAmount(q?.snow),rain=forecastAmount(q?.rain);
+   const speeds=hours.map(h=>h.wind_max).filter(v=>Number.isFinite(v)&&v>=0);
+   const windText=hours.some(h=>h.wind)?(speeds.length?Math.max(...speeds).toFixed(1)+' m/s':'풍속 미확인'):'';
+   const windLine=windText?'<small class="qty wind-speed">'+windText+'</small>':'';
+   const coldLows=[...new Set(hours.filter(h=>h.cold).map(h=>h.time?.slice(0,10)).filter(Boolean))].map(d=>a.cold_mornings?.[d]?.low).filter(Number.isFinite);
+   const tempText=coldLows.length?'최저 '+Math.min(...coldLows)+'℃':'';
+   const tempLine=tempText?'<small class="qty cold-temp">'+tempText+'</small>':'';
+   const icons=signals.map(([key])=>refIcon(key)).join('');
+   const amounts=[[snow,'cm'],[rain,'mm']].filter(([v])=>v!=='0');
+   const single=([v,unit])=>v==='—'?(unit==='cm'?'눈 —':'비 —'):v.includes('미만')?v.replace('미만',unit+' 미만'):v.replace(/\*?$/,suffix=>unit+suffix);
+   const numbers=amounts.length===2
+    ? '<small class="qty">'+E(snow)+'<span class="unit-split"> / </span>'+E(rain)+'</small>'
+    : amounts.length ? '<small class="qty">'+E(single(amounts[0]))+'</small>' : '';
+   const note=a.name+' '+dates(t)+' '+fmt(t)+'–'+fmt(t+6*hour)+'시 · '+gradeLabels[rank]+(types?' · '+types:'')+' · 신적설 '+snow+'cm · 강수량 '+rain+'mm'+(windText?' · 풍속 '+windText.replace(' m/s','m/s'):'')+(tempText?' · '+tempText:'')+(gap?' · 자료 확인 필요':'');
+   return '<td><button data-matrix="'+E(a.id)+'" data-rank="'+rank+'" aria-label="'+E(note)+'"><span class="cell-condition">'+gradeLabels[rank]+(gap&&rank?'*':'')+icons+'</span>'+numbers+windLine+tempLine+'</button></td>';
+  }).join('');
+  return '<tr><th scope="row"><button data-matrix="'+E(a.id)+'">'+E(a.name)+'</button></th>'+cells+'</tr>';
+ }).join('');
+ const extra=outlookNotices(areas);
+ return `<details class="forecast-outlook dash-fold" id="hourly-fold">${heading()}<div class="outlook-body"><table class="risk-matrix" aria-label="지역별 6시간 구간 예보"><caption><div class="matrix-key"><b>6시간 최대</b><span>${refIcon('snow')} 신적설(cm)</span> / <span>${refIcon('rain')} 강수량(mm)</span><span>${refIcon('wind')} 풍속(m/s)</span></div></caption><thead><tr><th scope="col">지역</th>${labels}</tr></thead><tbody>${rows}</tbody></table><p class="matrix-note" style="text-align:right">— 미수신 · * 일부 누락 · 회색 평가 제한</p>${extra}<p class="matrix-choice" aria-live="polite">지역이나 시간대를 누르면 상세 예보가 열립니다.</p></div></details>`;
+}
+
+function officialLinkIcon(icon){
+ const drawings={
+  link:'<path d="m13 8 2-2a4 4 0 0 1 6 6l-3 3a4 4 0 0 1-6 0M11 16l-2 2a4 4 0 0 1-6-6l3-3a4 4 0 0 1 6 0m-3 6 6-6"/>',
+  radar:'<circle cx="11" cy="13" r="8.5"/><circle cx="11" cy="13" r="5.5"/><circle cx="11" cy="13" r="2.4"/><path d="m11 13 9-9m-3 0h3v3"/>',
+  satellite:'<path d="m9 8 7 7-4 4-7-7zm3 3 4-4m-1-4 6 6m-3-6 4 4M8 6 5 3 2 6l4 4m8 8 4 4 3-3-3-3m-6 4v2"/>',
+  temperature:'<path d="m2 8 4-4 4 2 4-2v14l-4 2-4-2-4 2Zm4-4v14m4-12v14" fill="#48b77e" stroke="#23745a"/><path d="M17 14V5a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0Z" fill="#eaf7ff"/><path d="M19 8v9"/><circle cx="19" cy="17.5" r="1" fill="currentColor"/>',
+  weather:'<path d="M12 11a4 4 0 1 1 7 3m-2-10V2m4 5 2-1m-10 0-1-2m9 9 2 1" stroke="#dd7c14"/><path d="M5 20a3.5 3.5 0 1 1 .5-7 5 5 0 0 1 9.5 0 3.5 3.5 0 1 1 .5 7Z" fill="#d4ecff"/>',
+ };
+ return `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">${drawings[icon]}</svg>`;
+}
+
+function officialWeatherLinks(){
+ const links=[
+  ['기상 레이더','강수 구역·이동 확인','radar','https://www.weather.go.kr/w/weather/radar/radar.do'],
+  ['기상 위성','구름 분포·기상 흐름','satellite','https://www.weather.go.kr/w/weather/satellite.do'],
+  ['기온·적설','기온·적설 현황 지도','temperature','https://www.weather.go.kr/wnuri-map/'],
+  ['날씨누리','종합 기상정보 확인','weather','https://www.weather.go.kr/w/'],
+ ];
+ return `<section class="panel official-links" id="links-fold" aria-labelledby="official-links-title">
+ <h3 id="official-links-title" class="official-links-heading"><span class="official-links-title">${officialLinkIcon('link')}기상청 공식자료 바로보기</span></h3>
+ <div class="official-link-grid">${links.map(([name,caption,icon,url])=>`<a href="${url}" rel="noopener">${officialLinkIcon(icon)}<b>${name}</b><small>${caption} <span aria-hidden="true">↗</span></small></a>`).join('')}</div></section>`;
+}
+
+document.addEventListener('click',ev=>{
+ const btn=ev.target?.closest?.('#summary-copy-btn');if(!btn)return;
+ const areas=visibleAreas(state.area_forecast);
+ const stamp=state.area_forecast?.updated?tm(state.area_forecast.updated):new Date(Date.now()+32400000).toISOString().slice(5,16).replace('T',' ');
+ const off=areas.filter(a=>a.official_rank).map(a=>warningScope(a,state.official_warnings?.error));
+ const loc=areas.flatMap(analysisLines).sort((a,b)=>Number(b.includes('경보 수치'))-Number(a.includes('경보 수치'))||Number(b.includes('수치 도달'))-Number(a.includes('수치 도달'))||Number(b.includes('가능성'))-Number(a.includes('가능성')));
+ const byR=r=>areas.filter(a=>a.rank===r).map(a=>a.name);
+ const lines=['[스마트 기상위험 관제] '+stamp+' 기준'];
+ if(off.length)lines.push('• 공식특보: '+off.join(' / '));
+ if(loc.length){lines.push('• 위험신호 상세 ('+loc.length+'건):');for(const it of loc)lines.push('  - '+it);}
+ const parts=[];
+ if(byR(3).length)parts.push('위험: '+byR(3).join(', '));
+ if(byR(2).length)parts.push('주의: '+byR(2).join(', '));
+ if(byR(1.5).length)parts.push('관심: '+byR(1.5).join(', '));
+ if(byR(1).length)parts.push('양호: '+byR(1).join(', '));
+ if(parts.length)lines.push('• '+parts.join(' / '));
+ const text=lines.join('\n');
+ const done=()=>{const old=btn.textContent;btn.textContent='복사됨 ✓';setTimeout(()=>{btn.textContent=old;},1800);};
+ if(navigator.clipboard?.writeText){navigator.clipboard.writeText(text).then(done).catch(()=>{const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();done();});}
+ else{const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();done();}
+});
+function bindDisclosure(buttonId,open){
+ const button=$(buttonId);
+ if(!button)return;
+ const panel=$(button.getAttribute('aria-controls'));
+ panel.hidden=!open;
+ button.setAttribute('aria-expanded',String(open));
+ button.onclick=()=>{
+  panel.hidden=!panel.hidden;
+  button.setAttribute('aria-expanded',String(!panel.hidden));
+ };
+}
+function regionSheetBody(id){
+ const area=visibleAreas(state.area_forecast).find(a=>a.id===id);
+ const r=state.regions?.find(a=>a.id===id);
+ const valid=r&&!r.forecast_stale&&Date.now()-Date.parse(r.forecast_time)<=14400000;
+ const num=(v,u)=>Number.isFinite(v)?v+u:'—';
+ const block=(label,html)=>'<div class="rs-block"><div class="rs-label">'+label+'</div>'+html+'</div>';
+ let html='';
+ const fresh=area&&area.outlook_hours?.length&&!state.area_forecast?.error;
+ if(fresh){
+  const counts=[[3,area.high,'위험'],[2,area.watch,'주의'],[1.5,area.interest,'관심'],[1,area.cells.filter(c=>c.rank===1).length,'양호'],[0,area.limited,'확인 필요']].filter(([,n])=>n>0);
+  const chipHtml='<div class="rs-chips"><span class="rs-chip">전체 '+area.total+'구역 <span class="paren-sm">(5km 격자)</span></span>'+counts.map(([rk,n,lb])=>'<span class="rs-chip" data-rank="'+rk+'">'+lb+' '+n+'</span>').join('')+'</div>';
+  const warnHtml=(area.official_rank?groupedWarningHtml([area],state.official_warnings?.error):'')+(!area.official_rank&&area.preliminary?.length?groupedPrelimHtml([area]):'');
+  const sigs=analysisLines(area);
+  const sigHtml=sigs.length?'<ul class="adv-list" style="margin-top:5px">'+sigs.map(analysisBadgeHtml).join('')+'</ul>':'';
+  const hrs=area.outlook_hours.filter(h=>h.rank>1);
+  const windows=[];
+  for(const h of hrs){
+   const last=windows.at(-1),t=Date.parse(h.time);
+   if(last&&last.end===t&&last.rank===h.rank)last.end+=3600000;
+   else windows.push({start:t,end:t+3600000,rank:h.rank});
+  }
+  const clock=t=>new Date(t+32400000).toISOString().slice(5,16).replace('T',' ');
+  const winHtml=windows.length?'<div class="rs-times"><b>위험 예상 시간</b>'+windows.map(w=>clock(w.start)+' ~ '+clock(w.end)+' <span class="paren-sm">('+gradeLabels[w.rank]+')</span>').join('<br>')+'</div>':'';
+  const rawCyc=state.area_forecast?.cycle;
+  const wkNames=['일','월','화','수','목','금','토'];
+  let cycHtml='<span class="paren-sm">(시·군 전역)</span>';
+  if(rawCyc){
+   const dObj=new Date(rawCyc);
+   const wk=Number.isFinite(dObj.getTime())?wkNames[new Date(dObj.getTime()+32400000).getUTCDay()]:'';
+   const mmdd=E(rawCyc.slice(5,10)),hhmm=E(rawCyc.slice(11,16));
+   cycHtml=mmdd+(wk?'<span class="paren-sm">('+wk+')</span>':'')+' '+hhmm+' 발표 <span class="paren-sm">(시·군 전역)</span>';
+  }
+  html+=block(cycHtml,chipHtml+warnHtml+sigHtml+winHtml);
+  const byPlace=new Map();
+  for(const c of area.cells.filter(c=>c.rank>1).sort(priority)){
+   const rawNames=(areaPlaceNames[area.id]?.[c.x+','+c.y]||area.map?.places?.[c.x+','+c.y]||[]); 
+   const pNames=rawNames.length?rawNames:[areaCellName(area,c)];
+   for(const pn of pNames){
+    const cur=byPlace.get(pn);
+    if(!cur||c.rank>cur.rank)byPlace.set(pn,{name:pn,rank:c.rank,x:c.x,y:c.y});
+   }
+  }
+  const places=[...byPlace.values()].sort((a,b)=>(b.rank-a.rank)||a.name.localeCompare(b.name,'ko'));
+  const placeChips=places.length?'<details class="rs-fold" style="margin-top:6px"><summary>영향 읍·면·동 보기 <span class="paren-sm">('+places.length+'곳)</span></summary><div class="rs-fold-body"><div class="rs-place-grid">'+places.map(p=>'<button class="rs-risk" data-rank="'+p.rank+'" data-area-cell="'+p.x+','+p.y+'">'+E(p.name)+'</button>').join('')+'</div></div></details>':'';
+  const rsLegend='<div class="rs-legend"><span><i style="background:#c9242c"></i>위험</span><span><i style="background:#ff851b"></i>주의</span><span><i style="background:#ffdf24"></i>관심</span><span><i style="background:#168349"></i>양호</span></div>';
+  const initDetail=areaCell?areaCellDetail(area,true):'';
+  html+=block(E(area.name)+' 예보 지도','<div class="rs-info" style="margin-bottom:4px">대표 구역 자동 선택 · 다른 칸을 눌러 비교하세요.</div><div class="area-grid-map">'+areaGridMap(area).replaceAll('area-outline-','rs-outline-')+'</div>'+rsLegend+'<div class="rs-cell" aria-live="polite">'+initDetail+'</div>');
+ }else html+=block('시군 전체 전망','최신 예보 자료 확인 중');
+ return html;
+}
+function openRegionSheet(id){
+ const p=MAP_POINTS.find(v=>v.id===id);
+ if(!p)return;
+ const sheet=document.createElement('dialog');
+ sheet.id='region-sheet';sheet.setAttribute('aria-labelledby','rs-heading');
+ const rank=areaOverviewGrade(visibleAreas(state.area_forecast).find(a=>a.id===id)).rank;
+ const name=p.name+(['GAPYEONG','YANGPYEONG','HONGCHEON'].includes(id)?'군':id==='SEJONG'?'특별자치시':'시');
+ sheet.innerHTML='<div class="rs-head"><div class="rs-title"><strong id="rs-heading">'+E(name)+' 상세예보</strong><span class="rs-grade-pill" style="color:'+({0:'#4f5f6d',1:'#0a6830',1.5:'#5b4200',2:'#fff',3:'#fff'}[rank])+';background:'+({0:'#e9edf1',1:'#ddf4e5',1.5:'#ffdf24',2:'#ef7900',3:'#c51b25'}[rank])+'">'+gradeLabels[rank]+'</span><button type="button" autofocus class="rs-close" aria-label="상세예보 닫기">×</button></div></div><div class="rs-scroll"></div>';
+ const body=sheet.querySelector('.rs-scroll');
+ const remember=areaCell;
+ const area=visibleAreas(state.area_forecast).find(a=>a.id===id);
+ const bestCell=(area?.cells||[]).slice().sort((a,b)=>(b.rank-a.rank)||(Number(!!b.mountain)-Number(!!a.mountain)))[0];
+ try{areaCell=bestCell?(bestCell.x+','+bestCell.y):null;body.innerHTML=regionSheetBody(id)}finally{areaCell=remember}
+ document.body.append(sheet);
+ sheet.onclose=()=>sheet.remove();
+ sheet.onclick=e=>{
+  if(e.target.closest('.rs-close')||e.target===sheet&&e.clientY<sheet.getBoundingClientRect().top){sheet.close();return}
+  const tile=e.target.closest('[data-area-cell]');
+  if(!tile)return;
+  const a=visibleAreas(state.area_forecast).find(a=>a.id===id);
+  if(!a?.outlook_hours?.length)return;
+  const old=areaCell,detail=body.querySelector('.rs-cell');
+  try{areaCell=tile.dataset.areaCell;detail.innerHTML=areaCellDetail(a,true);
+   body.querySelectorAll('.area-map-tile').forEach(t=>{const on=t.dataset.areaCell===areaCell;t.setAttribute('aria-pressed',String(on));if(on&&t.parentNode)t.parentNode.appendChild(t);});
+  }finally{areaCell=old}
+  detail.scrollIntoView({block:'nearest'});
+ };
+ const head=sheet.querySelector('.rs-head');let y;
+ head.ontouchstart=e=>{y=e.touches[0].clientY};
+ head.ontouchend=e=>{if(e.changedTouches[0].clientY-y>55)sheet.close()};
+ sheet.showModal();
+}
+document.addEventListener('click',e=>{
+ const item=e.target.closest('.forecast-grade-regions [data-sheet]');
+ if(item&&!e.target.closest('[data-check]'))openRegionSheet(item.dataset.sheet);
+});
+document.addEventListener('keydown',e=>{
+ if(e.target.matches('[data-sheet] b[role="button"],#region-sheet .area-map-tile')&&['Enter',' '].includes(e.key)){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}
+});
+
+function render(){
+ syncPoints();
+ const openFolds=Array.from(document.querySelectorAll('.dash-fold[open]'),el=>el.id);
+ const keepNear=$('near-forecast-disclosure')?.open===true;
+ const keepNearDetails=$('near-forecast-details')?.open===true;
+ const keepCriteriaSources=$('criteria-sources')?.open===true;
+ const keepAnalysis=$('analysis-disclosure')?.open===true;
+ const keepAdvance=$('advance-disclosure')?.open===true;
+ const openHazard=document.querySelector('.criteria-hazard-toggle[aria-expanded="true"]')?.getAttribute('aria-controls');
+ const keepOfficial=$('official-warning-details')?.open===true;const keepArea=$('area-disclosure')?.open===true;const keepGuide=$('grade-guide')?.hidden===false;const keepDecision=$('decision-rules')?.hidden===false;const rs=state.regions||[];$('updated').textContent=state.error||(state.mode==='scenario'?'모의 시나리오 · 예시 자료':'');$('app').innerHTML=risk(rs);if(keepOfficial&&$('official-warning-details'))$('official-warning-details').open=true;if(keepArea&&$('area-disclosure'))$('area-disclosure').open=true;bindDisclosure('grade-guide-toggle',keepGuide);bindDisclosure('decision-toggle',keepDecision);
+ reflectBulletins();
+ if(keepNear&&$('near-forecast-disclosure'))$('near-forecast-disclosure').open=true;
+ if(keepNearDetails&&$('near-forecast-details'))$('near-forecast-details').open=true;
+ if(keepCriteriaSources&&$('criteria-sources'))$('criteria-sources').open=true;
+ if(keepAnalysis&&$('analysis-disclosure'))$('analysis-disclosure').open=true;
+ if(keepAdvance&&$('advance-disclosure'))$('advance-disclosure').open=true;
+ document.querySelectorAll('[data-check]').forEach(b=>b.onclick=()=>{
+  const panel=b.closest('section'),note=panel.querySelector('.check-note');
+  const open=b.getAttribute('aria-expanded')==='true';
+  panel.querySelectorAll('[data-check]').forEach(other=>other.setAttribute('aria-expanded','false'));
+  b.setAttribute('aria-expanded',String(!open));
+  note.textContent=b.getAttribute('aria-label');
+  note.hidden=open;
+ });
+ const criteriaButtons=document.querySelectorAll('.criteria-hazard-toggle');
+ const showHazard=id=>criteriaButtons.forEach(button=>{
+  const panelId=button.getAttribute('aria-controls');
+  const open=panelId===id;
+  button.setAttribute('aria-expanded',String(open));
+  $(panelId).hidden=!open;
+ });
+ showHazard(openHazard);
+ criteriaButtons.forEach(button=>button.onclick=()=>showHazard(button.getAttribute('aria-expanded')==='true'?null:button.getAttribute('aria-controls')));
+ openFolds.forEach(id=>{if($(id))$(id).open=true});
+ document.querySelectorAll('.dash-fold>summary').forEach(title=>title.onclick=()=>{
+  document.querySelectorAll('.dash-fold[open]').forEach(el=>{if(el!==title.parentElement)el.open=false});
+  requestAnimationFrame(()=>window.scrollTo(0,0));
+ });
+ document.querySelectorAll('[data-matrix]').forEach(button=>button.onclick=()=>{
+  areaSelected=button.dataset.matrix;areaCell=null;areaMapZoom=false;
+  const note=button.getAttribute('aria-label')||button.textContent;
+  render();
+  const panel=$('near-forecast-disclosure');
+  if(panel)panel.open=true;
+  const selected=visibleAreas(state.area_forecast).find(a=>a.id===areaSelected);
+  const choice=document.querySelector('.matrix-choice');
+  if(choice&&selected){
+   choice.innerHTML='<b style="display:block;white-space:normal;word-break:keep-all;line-height:1.35;font-size:clamp(10px,2.9vw,13px)">* '+E(note.replace(/ · (?:평가 제한|양호|관심|주의|위험)(?= · |$)/,''))+'</b>';
+   choice.scrollIntoView({block:'nearest'});
+  }
+ });
+ $('banner').textContent='';document.querySelectorAll('[data-area-region],[data-near-region]').forEach(button=>button.onclick=()=>{
+ const selector=button.hasAttribute('data-near-region')?'data-near-region':'data-area-region';
+ areaSelected=button.getAttribute(selector);
+ areaMapZoom=false;
+ areaCell=null;
+ render();
+ document.querySelector(`[${selector}="${areaSelected}"]`)?.focus();
+});if($('area-map-zoom'))$('area-map-zoom').onclick=()=>{areaMapZoom=!areaMapZoom;render();$('area-map-zoom')?.focus()};document.querySelectorAll('#app [data-area-cell]').forEach(tile=>{
+ const choose=(keyboard=false)=>{
+  const key=tile.dataset.areaCell;
+  areaCell=areaCell===key?null:key;
+  render();
+  if(keyboard)document.querySelector(`[data-area-cell="${key}"]`)?.focus();
+ };
+ tile.onclick=()=>choose();
+ tile.onkeydown=event=>{
+  if(event.key==='Enter'||event.key===' '){event.preventDefault();choose(true);}
+ };
+});document.querySelectorAll('[data-hazard-detail]').forEach(button=>button.onclick=event=>{
+ event.stopPropagation();
+ const detail=$(button.getAttribute('aria-controls'));
+ const open=button.getAttribute('aria-expanded')==='true';
+ const group=button.closest('.observation-panel')||button.parentElement;
+ group.querySelectorAll('[data-hazard-detail][aria-expanded="true"]').forEach(b=>{
+  b.setAttribute('aria-expanded','false');
+  $(b.getAttribute('aria-controls')).hidden=true;
+ });
+ button.setAttribute('aria-expanded',String(!open));
+ detail.hidden=open;
+ drawWeatherDetail(button);
+});}
+</script><script src="./assets/mobile.js">
+</script></body></html>
