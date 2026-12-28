@@ -1,0 +1,68 @@
+name: Collect Weather & Deploy
+
+on:
+  schedule:
+    # 20분 주기 (비공개 저장소 무료 월 2,000분 한도 안전 구간)
+    - cron: "*/20 * * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "강제 전체 재수집 여부 (1=강제, 0=일반)"
+        required: false
+        default: "0"
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "winterwatch-collect"
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Restore cached weather data
+        uses: actions/cache/restore@v4
+        with:
+          path: data
+          key: ww-data-${{ github.run_id }}
+          restore-keys: |
+            ww-data-
+
+      - name: Run weather collector
+        env:
+          WW_PORTAL_KEY: ${{ secrets.WW_PORTAL_KEY }}
+          WW_HUB_KEY: ${{ secrets.WW_HUB_KEY }}
+          WW_FORCE: ${{ github.event.inputs.force || '0' }}
+        run: python collect_web.py
+
+      - name: Save weather cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: data
+          key: ww-data-${{ github.run_id }}
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
