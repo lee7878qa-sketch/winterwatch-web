@@ -420,7 +420,7 @@ def region(key,r,t,old):
     prior_obs=old.get('source_observation_rows') or []
     try:
         received=dt.datetime.fromisoformat(old.get('received_at',''))
-        reuse=(not old.get('_refresh') and not old.get('obs_stale',True)
+        reuse=(not old.get('_refresh') and not os.environ.get('WW_ALWAYS_OBS') and not old.get('obs_stale',True)
                and old.get('observed')==iso(issue) and received<=t
                and int(received.timestamp())//900==int(t.timestamp())//900
                and all(old.get('current',{}).get(k) is not None for k in ('T1H','REH','WSD','RN1','PTY'))
