@@ -33,6 +33,18 @@ def main() -> int:
     weather_dir = DATA_DIR / "weather"
     weather_dir.mkdir(parents=True, exist_ok=True)
 
+    # Always refresh live AWS observation & warning slots on each server run
+    # while keeping the heavy 3-hour 502-grid forecast cache intact.
+    cadence_file = weather_dir / "cadence.json"
+    if cadence_file.exists():
+        try:
+            cad = json.loads(cadence_file.read_text(encoding="utf-8"))
+            for k in ("obs", "minute_obs", "warn"):
+                cad.pop(k, None)
+            cadence_file.write_text(json.dumps(cad), encoding="utf-8")
+        except Exception:
+            pass
+
     force_core = os.environ.get("WW_FORCE", "0") == "1"
     mobile_engine.run(
         str(ENGINE_DIR),
